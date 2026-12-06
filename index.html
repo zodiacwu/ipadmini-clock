@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>横屏天气时钟</title>
+<style>
+  /* 基础重置与横屏适配 */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background-color: #0f1115; 
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #ffffff;
+    -webkit-user-select: none; user-select: none;
+  }
+
+  /* 主体采用 Flex 纵向布局：上、中、下 */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    padding: 8vh 5vw; /* 上下留白，横屏下视觉更舒适 */
+  }
+
+  /* --- 1. 最上面：日期与农历 --- */
+  .header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+  }
+  .date {
+    font-size: clamp(1.2rem, 3.5vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+  }
+  .lunar {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: #a0a5ad;
+    letter-spacing: 0.1em;
+  }
+
+  /* --- 2. 中间：时间 --- */
+  .clock-container {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .time {
+    /* min() 确保横屏时取高度比例，竖屏时取宽度比例，始终最大化且不溢出 */
+    font-size: min(36vh, 20vw);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; /* 等宽数字防抖动 */
+    display: flex;
+    align-items: center;
+  }
+  .time .colon {
+    color: #555; /* 灰色冒号 */
+    font-weight: 300;
+    margin: 0 1vw;
+    animation: blink 1s infinite;
+    transform: translateY(-0.05em);
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* --- 3. 最下面：天气信息 --- */
+  .weather-container {
+    text-align: center;
+    width: 100%;
+    max-width: 900px;
+  }
+  .weather-main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3vw;
+    margin-bottom: 1vh;
+  }
+  .weather-icon {
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1;
+  }
+  .weather-temp {
+    font-size: clamp(4rem, 12vw, 8rem);
+    font-weight: 500;
+    line-height: 1;
+  }
+  .weather-desc {
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: #a0a5ad;
+    margin-bottom: 1.5vh;
+  }
+  .weather-details {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: #a0a5ad;
+  }
+  .hl-hi { color: #ff7b72; } /* 高温红 */
+  .hl-lo { color: #58a6ff; } /* 低温蓝 */
+</style>
+</head>
+<body>
+
+  <div class="layout">
+    <!-- 1. 日期与农历 -->
+    <div class="header">
+      <div class="date" id="date">加载中...</div>
+      <div class="lunar" id="lunar">农历加载中...</div>
+    </div>
+
+    <!-- 2. 时间 -->
+    <div class="clock-container">
+      <div class="time" id="time">00<span class="colon">:</span>00</div>
+    </div>
+
+    <!-- 3. 天气 -->
+    <div class="weather-container">
+      <div class="weather-main">
+        <div class="weather-icon" id="w-icon">☀️</div>
+        <div class="weather-temp" id="w-temp">--°</div>
+      </div>
+      <div class="weather-desc" id="w-desc">获取天气中...</div>
+      <div class="weather-details">
+        <span class="hl-hi">↑ 最高 --°</span>
+        <span class="hl-lo">↓ 最低 --°</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ================= 1. 时钟、公历与农历逻辑 =================
+  const weekDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  
+  // --- 农历转换核心算法 ---
+  const LUNAR_INFO = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+    0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x0d55,0x056a0,0x0a6d0,0x055d4,
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+    0x0d520
+  ];
+  const GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+  const D1=['','初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
+
+  function lYearDays(y){ let i,sum=348; for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; } return sum+leapDays(y); }
+  function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
+  function leapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
+  function monthDays(y,m){ if(m>12||m<1){ return -1; } return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29; }
+  
+  function toLunar(date) {
+    let i,leap,temp=0;
+    let base=new Date(1900,0,31);
+    let offset=Math.floor((date-base)/86400000);
+    for(i=1900;i<2101&&offset>0;i++){
+      temp=lYearDays(i);
+      if(offset<temp){ break; }
+      offset-=temp;
+    }
+    if(offset<0){ offset+=temp; i--; }
+    let lY=i;
+    leap=leapMonth(lY);
+    let isLeap=false;
+    for(i=1;i<13&&offset>0;i++){
+      if(leap>0&&i===(leap+1)&&isLeap===false){ --i; isLeap=true; temp=leapDays(lY); }
+      else{ temp=monthDays(lY,i); }
+      if(isLeap===true&&i===(leap+1)){ isLeap=false; }
+      if(offset<temp){ break; }
+      offset-=temp;
+    }
+    return {y:lY,m:i,d:offset+1};
+  }
+  function dayStr(d){
+    if(d===10){ return '初十'; }
+    if(d===20){ return '二十'; }
+    if(d===30){ return '三十'; }
+    return D1[Math.floor(d/10)]+D2[d%10];
+  }
+  function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
+
+  // --- 时钟更新 ---
+  function updateClock() {
+    const now = new Date();
+    
+    // 公历日期
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const date = now.getDate();
+    const week = weekDays[now.getDay()];
+    document.getElementById('date').textContent = `${year}年${month}月${date}日 ${week}`;
+
+    // 农历日期
+    try {
+      const l = toLunar(now);
+      document.getElementById('lunar').textContent = `${yearStr(l.y)} ${MONS[l.m-1]}月${dayStr(l.d)}`;
+    } catch(e) {
+      document.getElementById('lunar').textContent = "农历获取失败";
+    }
+
+    // 时间
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('time').innerHTML = `${hours}<span class="colon">:</span>${minutes}`;
+  }
+  
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ================= 2. 天气获取逻辑 =================
+  // 默认坐标：上海松江区（可自行替换为你所在城市的经纬度）
+  const LAT = 31.0322;
+  const LON = 121.2238;
+
+  function getWeatherInfo(code) {
+    if (code === 0) return { icon: '☀️', desc: '晴朗' };
+    if (code === 1 || code === 2) return { icon: '⛅', desc: '多云' };
+    if (code === 3) return { icon: '☁️', desc: '阴天' };
+    if (code === 45 || code === 48) return { icon: '🌫️', desc: '有雾' };
+    if (code >= 51 && code <= 57) return { icon: '🌦️', desc: '毛毛雨' };
+    if (code >= 61 && code <= 67) return { icon: '🌧️', desc: '下雨' };
+    if (code >= 71 && code <= 77) return { icon: '❄️', desc: '下雪' };
+    if (code >= 80 && code <= 82) return { icon: '🌧️', desc: '阵雨' };
+    if (code >= 85 && code <= 86) return { icon: '❄️', desc: '阵雪' };
+    if (code >= 95) return { icon: '⛈️', desc: '雷阵雨' };
+    return { icon: '🌤️', desc: '未知' };
+  }
+
+  async function fetchWeather() {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      const currentTemp = Math.round(data.current.temperature_2m);
+      const currentCode = data.current.weather_code;
+      const weatherInfo = getWeatherInfo(currentCode);
+      const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+      const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+
+      document.getElementById('w-icon').textContent = weatherInfo.icon;
+      document.getElementById('w-temp').textContent = `${currentTemp}°`;
+      document.getElementById('w-desc').textContent = weatherInfo.desc;
+      document.querySelector('.hl-hi').textContent = `↑ 最高 ${maxTemp}°`;
+      document.querySelector('.hl-lo').textContent = `↓ 最低 ${minTemp}°`;
+
+    } catch (error) {
+      console.error("天气获取失败:", error);
+      document.getElementById('w-desc').textContent = "网络获取失败";
+    }
+  }
+
+  fetchWeather();
+  setInterval(fetchWeather, 1800000); // 30分钟刷新一次天气
+</script>
+</body>
+</html>
