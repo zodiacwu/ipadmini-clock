@@ -51,27 +51,18 @@
     opacity: 0; transition: opacity 1.5s ease; z-index: 2; 
   }
   
-  /* 修复直边：真实的农历月相双层结构 */
+  /* 终极修复：真实的农历月相 (纯净的 SVG 渲染) */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
     opacity: 0; transition: opacity 1.5s ease; z-index: 2;
     display: flex; justify-content: center; align-items: center;
+    overflow: visible; /* 防止外发光被裁剪 */
   }
   
-  /* 底层：完美圆形的发光光晕 */
-  .moon-glow {
-    position: absolute; width: 100%; height: 100%;
-    background: #fffde7; border-radius: 50%;
-    filter: blur(15px); -webkit-filter: blur(15px);
-    opacity: 0.35; transform: scale(1.2); /* 稍微放大，形成漫反射光 */
-  }
-  
-  /* 顶层：锐利的月相形状 */
   .moon-svg {
-    position: relative; width: 100%; height: 100%;
-    transform: rotate(-15deg); /* 稍微倾斜，更具真实感 */
-    z-index: 1;
-    filter: drop-shadow(0 0 5px rgba(255, 253, 231, 0.8)); /* 极小边缘光 */
+    width: 100%; height: 100%;
+    transform: rotate(-15deg);
+    overflow: visible;
   }
   
   /* 星星 */
@@ -198,13 +189,24 @@
 
   <div id="sky-bg">
     <div id="sun"></div>
-    <!-- 修复发光边缘的月相结构 -->
+    
+    <!-- 终极修复：纯净的 SVG 月相容器 -->
     <div id="moon-container">
-      <div class="moon-glow"></div>
-      <svg class="moon-svg" viewBox="0 0 100 100">
-        <path id="moon-shape" fill="#fffde7" d="" />
+      <svg class="moon-svg" viewBox="-20 -20 140 140" overflow="visible">
+        <defs>
+          <filter id="moonGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+          <radialGradient id="moonColor" cx="30%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fffde7"/>
+            <stop offset="100%" stop-color="#f5f0c8"/>
+          </radialGradient>
+        </defs>
+        <path id="moon-shape" fill="url(#moonColor)" filter="url(#moonGlow)" d="" />
       </svg>
     </div>
+    
     <div id="stars"></div>
     <div id="clouds-container"></div>
   </div>
@@ -267,7 +269,6 @@
   if (FORCE_NIGHT) isNight = true;
   var lastIsNight = isNight;
 
-  // 防烧屏
   setInterval(function() {
     var layout = document.getElementById('main-layout');
     var x = (Math.random() - 0.5) * 4;
@@ -275,7 +276,6 @@
     layout.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
   }, 60000);
 
-  // 指尖涟漪
   var ripplesContainer = document.getElementById('ripples-container');
   function createRipple(x, y) {
     var ripple = document.createElement('div');
@@ -309,16 +309,16 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
-  // 生成 SVG 月相路径
+  // 重构：极度精确的 SVG 月相路径计算
   function updateMoonShape(d) {
     var pathEl = document.getElementById('moon-shape');
     
     if (d === 1) {
-      pathEl.setAttribute('d', ''); // 初一新月无光
+      pathEl.setAttribute('d', ''); // 初一新月全暗
       return;
     }
     if (d >= 14 && d <= 16) {
-      // 满月
+      // 十五满月
       pathEl.setAttribute('d', 'M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0');
       return;
     }
@@ -326,14 +326,22 @@
     var phase = (d - 1) / 29.53 * 2 * Math.PI;
     var cos = Math.cos(phase);
     var rx = 50 * Math.abs(cos);
-    var path = "";
     
-    if (d < 15) {
-      // 上半月，右边亮
-      path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 0 50 0";
-    } else {
-      // 下半月，左边亮
-      path = "M 50 0 A 50 50 0 0 0 50 100 A " + rx + " 50 0 0 1 50 0";
+    var path = "";
+    if (d < 15) { 
+      // 上半月（右边亮）
+      if (d < 8) {
+        path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 1 50 0";
+      } else {
+        path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 0 50 0";
+      }
+    } else { 
+      // 下半月（左边亮）
+      if (d < 23) {
+        path = "M 50 0 A 50 50 0 0 0 50 100 A " + rx + " 50 0 0 0 50 0";
+      } else {
+        path = "M 50 0 A 50 50 0 0 0 50 100 A " + rx + " 50 0 0 1 50 0";
+      }
     }
     pathEl.setAttribute('d', path);
   }
@@ -363,7 +371,6 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // 日夜切换雷达
   setInterval(function() {
     if (FORCE_NIGHT) return;
     var now = new Date();
@@ -406,7 +413,6 @@
       cloudDiv.style.opacity = isNight ? 0.15 : 0.8;
       cloudDiv.style.background = color;
       
-      // 内部多层毛茸茸的堆叠
       var c1 = document.createElement('div');
       c1.style.cssText = 'position:absolute; width:60%; height:120%; top:-50%; left:10%; background:inherit; border-radius:50%;';
       var c2 = document.createElement('div');
