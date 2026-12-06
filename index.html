@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<!-- 修复视口：加上 maximum-scale 防止 iPad Safari 自动缩放 -->
+<!-- 锁死 iPad 视口，禁止自动缩放 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,12 +31,7 @@
     filter: blur(80px);
     opacity: 0.6;
     transition: background 3s ease;
-    animation: aura-move 15s ease-in-out infinite alternate;
     z-index: 1;
-  }
-  @keyframes aura-move {
-    0% { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.1) translate(5%, 5%); }
   }
 
   .sky-clear { background: linear-gradient(to bottom, #2980b9, #6dd5fa); }
@@ -56,13 +51,8 @@
     background: #ffd700; border-radius: 50%;
     box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4);
     opacity: 0; transition: opacity 2s ease; z-index: 2;
-    animation: sun-pulse 4s ease-in-out infinite alternate;
   }
-  @keyframes sun-pulse {
-    0% { box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); }
-    100% { box-shadow: 0 0 80px 40px rgba(255, 215, 0, 0.7); }
-  }
-
+  
   #moon {
     position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh;
     background: #f5f3ce; border-radius: 50%;
@@ -74,17 +64,11 @@
     background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027;
   }
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s ease; z-index: 2; }
-  .star {
-    position: absolute; background: #fff; border-radius: 50%;
-    animation: twinkle linear infinite;
-  }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
   #clouds-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
-  .cloud {
-    position: absolute; left: -300px; border-radius: 50px;
-    animation: drift linear infinite;
-  }
+  .cloud { position: absolute; left: -300px; border-radius: 50px; animation: drift linear infinite; }
   .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
   .cloud::before { width: 50%; height: 120%; top: -60%; left: 10%; }
   .cloud::after { width: 40%; height: 100%; top: -40%; right: 10%; }
@@ -101,50 +85,53 @@
     border-radius: 50%; top: -10px; animation: fall-snow linear infinite;
   }
   @keyframes fall-rain { from { transform: translateY(0) rotate(15deg); } to { transform: translateY(110vh) rotate(15deg); } }
-  @keyframes fall-snow {
-    0% { transform: translateY(0) translateX(0); }
-    50% { transform: translateY(55vh) translateX(30px); }
-    100% { transform: translateY(110vh) translateX(-30px); }
-  }
+  @keyframes fall-snow { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(55vh) translateX(30px); } 100% { transform: translateY(110vh) translateX(-30px); } }
 
-  .splash {
-    position: absolute; bottom: 0; width: 10px; height: 4px;
-    border-radius: 50%; background: rgba(164, 201, 255, 0.6); animation: splash-anim 0.5s ease-out forwards;
-  }
+  .splash { position: absolute; bottom: 0; width: 10px; height: 4px; border-radius: 50%; background: rgba(164, 201, 255, 0.6); animation: splash-anim 0.5s ease-out forwards; }
   @keyframes splash-anim { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-10px); opacity: 0; } }
 
   #lightning { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 
   #ripples-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99; overflow: hidden; }
-  .ripple {
-    position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-  }
+  .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
   /* ================= 3. 主内容层 ================= */
   .layout {
     position: relative; z-index: 10;
     display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    height: 100%; padding: 5vh 4vw 3vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-    transition: transform 60s ease-in-out;
+    height: 100%; padding: 4vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   }
 
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
-  .date { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 400; letter-spacing: 0.1em; }
-  .lunar { font-size: clamp(1rem, 2vw, 1.5rem); color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
+  .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
+  .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
-  .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; }
-  
-  /* 时间字体优化：取屏幕高度 45% 或宽度的 30% 的最大值 */
-  .time {
-    font-size: max(18vh, 16vw); 
-    font-weight: 700; line-height: 1;
-    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center;
+  /* 彻底锁死时间容器，防止溢出 */
+  .clock-container { 
+    display: flex; align-items: center; justify-content: center; 
+    flex-grow: 1; width: 100%; overflow: hidden; 
   }
+  
+  /* 默认字体大小 (横屏) */
+  .time {
+    font-size: 42vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap;
+  }
+  
+  /* 竖屏下(如iPad竖放、手机)，改为以宽度为基准计算 */
+  @media (orientation: portrait) {
+    .time { font-size: 26vw; }
+  }
+
   .time-digit { display: inline-block; text-align: center; }
-  .digit-anim { animation: rollUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  @keyframes rollUp { 0% { transform: translateY(12%); opacity: 0; filter: blur(4px); } 100% { transform: translateY(0); opacity: 1; filter: blur(0); } }
+  
+  /* 修复闪烁：去掉 filter blur，改用纯 transform */
+  .digit-anim { animation: rollUp 0.3s ease-out; }
+  @keyframes rollUp {
+    0% { transform: translateY(15%); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
   
   .time .colon {
     color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw;
@@ -152,13 +139,13 @@
   }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 底部信息面板 (核心修复) ================= */
+  /* ================= 4. 底部信息面板 ================= */
   .dashboard {
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%; max-width: 1600px; padding: 0 2vw 2vh 2vw; gap: 2vw;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    width: 100%; max-width: 1600px; gap: 2vw;
   }
 
-  .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; justify-content: flex-start; }
+  .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; min-width: 300px; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -168,27 +155,19 @@
   .wx-cloud::before { width: 60%; height: 150%; top: -70%; left: 10%; }
   .wx-cloud::after { width: 50%; height: 130%; top: -50%; right: 10%; }
   
-  .icon-sunny .wx-sun { width: 80%; height: 80%; top: 10%; left: 10%; animation: spin 15s linear infinite; }
+  .icon-sunny .wx-sun { width: 80%; height: 80%; top: 10%; left: 10%; }
   .icon-cloudy .wx-sun { width: 50%; height: 50%; top: 10%; left: 15%; }
   .icon-cloudy .wx-cloud { width: 70%; height: 35%; bottom: 20%; left: 15%; }
   .icon-overcast .wx-cloud { width: 80%; height: 40%; top: 30%; left: 10%; background: rgba(180, 190, 200, 0.9); }
   .icon-rain .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; }
   .icon-rain .rain-lines { position: absolute; bottom: 0; left: 20%; width: 60%; height: 40%; z-index: 3; display: flex; justify-content: space-around; }
   .icon-rain .rain-lines i { width: 3px; height: 15px; background: #7cb3ff; border-radius: 2px; animation: rain-drop-anim 1s linear infinite; }
-  .icon-rain .rain-lines i:nth-child(2) { animation-delay: 0.3s; }
-  .icon-rain .rain-lines i:nth-child(3) { animation-delay: 0.6s; }
-  @keyframes rain-drop-anim { 0% { transform: translateY(-5px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(15px); opacity: 0; } }
   .icon-snow .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; }
   .icon-snow .snow-dots { position: absolute; bottom: 0; left: 20%; width: 60%; height: 40%; z-index: 3; display: flex; justify-content: space-around; }
   .icon-snow .snow-dots i { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: snow-drop-anim 2s linear infinite; }
-  .icon-snow .snow-dots i:nth-child(2) { animation-delay: 0.6s; }
-  .icon-snow .snow-dots i:nth-child(3) { animation-delay: 1.2s; }
-  @keyframes snow-drop-anim { 0% { transform: translateY(-5px) rotate(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(15px) rotate(180deg); opacity: 0; } }
   .icon-thunder .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; background: rgba(100, 110, 120, 0.9); }
-  .icon-thunder .lightning-bolt { position: absolute; bottom: 0; left: 40%; width: 20%; height: 40%; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; animation: flash-bolt 1s infinite; }
-  @keyframes flash-bolt { 0%, 80%, 100% { opacity: 0.2; } 85%, 95% { opacity: 1; } }
+  .icon-thunder .lightning-bolt { position: absolute; bottom: 0; left: 40%; width: 20%; height: 40%; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; }
   .icon-fog .wx-cloud { width: 80%; height: 25%; top: 20%; left: 10%; background: rgba(200, 200, 200, 0.7); }
-  .icon-fog .wx-cloud:nth-child(2) { top: 55%; }
 
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; white-space: nowrap; z-index: 2; }
   .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
@@ -196,22 +175,18 @@
   .hl-hi { color: #ff9e9e; }
   .hl-lo { color: #9ed2ff; }
 
-  /* 修复中间网格竖排问题 */
   .panel-middle {
     display: flex; flex-wrap: wrap; gap: 1.5vh 2vw;
-    text-align: left; flex: 1.5; justify-content: center; align-content: center;
+    text-align: left; flex: 1.5; justify-content: center; align-content: center; min-width: 300px;
   }
-  .data-item { 
-    display: flex; align-items: center; gap: 0.5vw; 
-    font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap;
-  }
+  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
   .data-icon { font-size: 2.2vh; }
   .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.6vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  .panel-right { display: flex; flex-direction: column; gap: 1.5vh; flex: 1; align-items: flex-end; }
+  .panel-right { display: flex; flex-direction: column; gap: 1.5vh; flex: 1; align-items: flex-end; min-width: 200px; }
   .trend-row { display: flex; align-items: center; gap: 1.5vw; font-size: 2vh; }
   .trend-day { color: rgba(255,255,255,0.7); width: 3em; text-align: right; }
   .trend-icon { font-size: 3vh; width: 1.5em; text-align: center; }
@@ -219,10 +194,8 @@
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
-  /* ================= 5. 响应式 (修复 iPad 问题) ================= */
-  /* iPad 横屏优化 */
+  /* iPad 横屏 */
   @media (min-width: 900px) and (orientation: landscape) {
-    .dashboard { flex-wrap: nowrap; }
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
     .weather-desc { font-size: 2.2vh; }
@@ -230,18 +203,16 @@
     .data-item { font-size: 2.2vh; }
     .data-icon { font-size: 2.6vh; }
     .trend-row { font-size: 2.2vh; }
-    .panel-middle { gap: 2vh 3vw; flex: 2; }
   }
 
   /* iPad 竖屏 / 手机竖屏 */
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (orientation: portrait) {
     .dashboard { flex-direction: column; gap: 2vh; justify-content: center; padding-bottom: 2vh; }
     .panel-left { width: 100%; flex: none; justify-content: center; }
     .panel-middle { width: 100%; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 1.5vh 1vw; }
     .panel-right { width: 100%; flex: none; flex-direction: row; justify-content: center; gap: 5vw; }
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 8vh; }
-    .time { font-size: max(16vh, 22vw); } /* 竖屏加大字体 */
   }
 
   @media (max-width: 400px) {
@@ -329,7 +300,7 @@
   var LAT = 31.0322; var LON = 121.2238;
   var isNight = false;
 
-  // 防止烧屏微移动
+  // 防烧屏微移动
   setInterval(function() {
     var layout = document.getElementById('main-layout');
     var x = (Math.random() - 0.5) * 3;
@@ -353,9 +324,10 @@
 
   var weekDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   
-  // 农历
+  // 农历 (省略数据，同前)
   var LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x0d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520];
   var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'], ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'], ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'], MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'], D1=['初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
+  
   function lYearDays(y){ var i,sum=348; for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; } return sum+leapDays(y); }
   function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
   function leapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
@@ -465,10 +437,8 @@
     if (temp >= 28) color = 'rgba(255, 100, 100, 0.15)';
     else if (temp <= 10) color = 'rgba(100, 200, 255, 0.15)';
     else color = 'rgba(150, 255, 200, 0.12)';
-    
     if (wmoCode === 0 || wmoCode >= 95) aura.style.opacity = '0.2';
     else aura.style.opacity = '0.8';
-
     aura.style.background = 'radial-gradient(circle at 50% 50%, ' + color + ' 0%, transparent 60%)';
   }
 
@@ -544,7 +514,6 @@
     updateSky(wmoCode); 
     updateAura(temp, wmoCode);
     setIconClass(wmoCode);
-    
     var bg = document.getElementById('weather-bg');
     bg.innerHTML = ''; stopLightning(); stopSplash();
 
@@ -558,46 +527,57 @@
   }
 
   function getWmoIconEmoji(wmoCode) {
-    if (wmoCode === 0) return '☀️';
-    if (wmoCode === 1 || wmoCode === 2) return '⛅';
-    if (wmoCode === 3) return '☁️';
-    if (wmoCode === 45 || wmoCode === 48) return '🌫️';
-    if (wmoCode >= 51 && wmoCode <= 57) return '🌦️';
-    if (wmoCode >= 61 && wmoCode <= 67) return '🌧️';
-    if (wmoCode >= 71 && wmoCode <= 77) return '❄️';
-    if (wmoCode >= 80 && wmoCode <= 82) return '🌧️';
-    if (wmoCode >= 85 && wmoCode <= 86) return '❄️';
-    if (wmoCode >= 95) return '⛈️';
-    return '🌤️';
+    if (wmoCode === 0) return '☀️'; if (wmoCode === 1 || wmoCode === 2) return '⛅'; if (wmoCode === 3) return '☁️';
+    if (wmoCode === 45 || wmoCode === 48) return '🌫️'; if (wmoCode >= 51 && wmoCode <= 57) return '🌦️';
+    if (wmoCode >= 61 && wmoCode <= 67) return '🌧️'; if (wmoCode >= 71 && wmoCode <= 77) return '❄️';
+    if (wmoCode >= 80 && wmoCode <= 82) return '🌧️'; if (wmoCode >= 85 && wmoCode <= 86) return '❄️';
+    if (wmoCode >= 95) return '⛈️'; return '🌤️';
   }
 
+  // ====== 网络请求逻辑，增加错误捕获 ======
   function fetchQWeather() {
     if (!QW_KEY) return;
     var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
     
+    // 1. 实时天气
     var xhrNow = new XMLHttpRequest();
     xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc, true);
     xhrNow.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhrNow.timeout = 5000; // 5秒超时
     xhrNow.onreadystatechange = function() {
-      if (xhrNow.readyState === 4 && xhrNow.status === 200) {
-        var data = JSON.parse(xhrNow.responseText);
-        if (data.code === "200") {
-          var now = data.now;
-          var wmo = qwToWmo(now.icon);
-          if (TEST_WEATHER !== -1) wmo = TEST_WEATHER;
+      if (xhrNow.readyState === 4) {
+        if (xhrNow.status === 200) {
+          var data = JSON.parse(xhrNow.responseText);
+          if (data.code === "200") {
+            var now = data.now;
+            var wmo = qwToWmo(now.icon);
+            if (TEST_WEATHER !== -1) wmo = TEST_WEATHER;
 
-          document.getElementById('w-temp').textContent = now.temp + '°';
-          document.getElementById('w-desc').textContent = now.text;
-          document.getElementById('w-hum').textContent = now.humidity + '%';
-          document.getElementById('w-feel').textContent = now.feelsLike + '°';
-          document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
-          
-          setWeatherEffect(wmo, parseInt(now.temp));
+            document.getElementById('w-temp').textContent = now.temp + '°';
+            document.getElementById('w-desc').textContent = now.text;
+            document.getElementById('w-hum').textContent = now.humidity + '%';
+            document.getElementById('w-feel').textContent = now.feelsLike + '°';
+            document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
+            
+            setWeatherEffect(wmo, parseInt(now.temp));
+          } else {
+            document.getElementById('w-desc').textContent = "Key过期或错误";
+            document.getElementById('w-desc').style.color = "#ff7e00";
+          }
+        } else {
+          // 跨域拦截或断网
+          document.getElementById('w-desc').textContent = "网络错误 ("+xhrNow.status+")";
+          document.getElementById('w-desc').style.color = "#ff0000";
         }
       }
     };
+    xhrNow.ontimeout = function() {
+      document.getElementById('w-desc').textContent = "请求超时";
+      document.getElementById('w-desc').style.color = "#ff0000";
+    };
     xhrNow.send();
 
+    // 2. 3天预报
     var xhr3d = new XMLHttpRequest();
     xhr3d.open('GET', 'https://' + QW_HOST + '/v7/weather/3d?location=' + loc, true);
     xhr3d.setRequestHeader('X-QW-Api-Key', QW_KEY);
@@ -606,7 +586,6 @@
         var data = JSON.parse(xhr3d.responseText);
         if (data.code === "200") {
           var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2];
-          
           document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
           document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
           
@@ -630,12 +609,12 @@
           var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
           var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
           isNight = (nowMins < srMins || nowMins > ssMins);
-          if (FORCE_NIGHT) isNight = true;
         }
       }
     };
     xhr3d.send();
 
+    // 3. AQI
     var xhrAqi = new XMLHttpRequest();
     xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans', true);
     xhrAqi.setRequestHeader('X-QW-Api-Key', QW_KEY);
@@ -644,19 +623,14 @@
         var data = JSON.parse(xhrAqi.responseText);
         var idx = data.indexes || [];
         var hit = null;
-        for(var i=0; i<idx.length; i++){
-          if(idx[i].code === 'cn-mee' || idx[i].code === 'cn-mee-1h') { hit = idx[i]; break; }
-        }
+        for(var i=0; i<idx.length; i++){ if(idx[i].code === 'cn-mee') { hit = idx[i]; break; } }
         if (hit && hit.aqi !== null) {
           var aqi = Math.round(hit.aqi);
           var aqiEl = document.getElementById('w-aqi');
           aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
-          if (aqi <= 50) aqiEl.classList.add('aqi-1');
-          else if (aqi <= 100) aqiEl.classList.add('aqi-2');
-          else if (aqi <= 150) aqiEl.classList.add('aqi-3');
-          else if (aqi <= 200) aqiEl.classList.add('aqi-4');
-          else if (aqi <= 300) aqiEl.classList.add('aqi-5');
-          else aqiEl.classList.add('aqi-6');
+          if (aqi <= 50) aqiEl.classList.add('aqi-1'); else if (aqi <= 100) aqiEl.classList.add('aqi-2');
+          else if (aqi <= 150) aqiEl.classList.add('aqi-3'); else if (aqi <= 200) aqiEl.classList.add('aqi-4');
+          else if (aqi <= 300) aqiEl.classList.add('aqi-5'); else aqiEl.classList.add('aqi-6');
         }
       }
     };
