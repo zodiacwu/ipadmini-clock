@@ -36,36 +36,16 @@
   .sky-night { background: linear-gradient(to bottom, #070e15, #162436, #1a324a); }
   .sky-night-cloudy { background: linear-gradient(to bottom, #0d151e, #1e2d3d); }
 
-  #sun {
-    position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh;
-    background: #ffd700; border-radius: 50%;
-    box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4);
-    opacity: 0; transition: opacity 1s ease; z-index: 2;
-  }
-
-  #moon {
-    position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh;
-    background: #f5f3ce; border-radius: 50%;
-    box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3);
-    opacity: 0; transition: opacity 1s ease; z-index: 2;
-  }
-  #moon::after {
-    content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%;
-    background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027;
-  }
+  #sun { position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh; background: #ffd700; border-radius: 50%; box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); opacity: 0; transition: opacity 1s ease; z-index: 2; }
+  #moon { position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh; background: #f5f3ce; border-radius: 50%; box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3); opacity: 0; transition: opacity 1s ease; z-index: 2; }
+  #moon::after { content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%; background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027; }
   
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; z-index: 2; }
-  .star {
-    position: absolute; background: #fff; border-radius: 50%;
-    animation: twinkle linear infinite;
-  }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
   #clouds-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
-  .cloud {
-    position: absolute; left: -300px; border-radius: 50px;
-    animation: drift linear infinite;
-  }
+  .cloud { position: absolute; left: -300px; border-radius: 50px; animation: drift linear infinite; }
   .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
   .cloud::before { width: 50%; height: 120%; top: -60%; left: 10%; }
   .cloud::after { width: 40%; height: 100%; top: -40%; right: 10%; }
@@ -73,69 +53,36 @@
 
   /* ================= 2. 雨雪与特效 ================= */
   #weather-bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 4; overflow: hidden; }
-  .rain-drop {
-    position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(164, 201, 255, 0.8));
-    border-radius: 50px; transform: rotate(15deg); top: -100px; animation: fall-rain linear infinite;
-  }
-  .snow-flake {
-    position: absolute; width: 6px; height: 6px; background: rgba(255, 255, 255, 0.9);
-    border-radius: 50%; top: -10px; animation: fall-snow linear infinite;
-  }
+  .rain-drop { position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(164, 201, 255, 0.8)); border-radius: 50px; transform: rotate(15deg); top: -100px; animation: fall-rain linear infinite; }
+  .snow-flake { position: absolute; width: 6px; height: 6px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; top: -10px; animation: fall-snow linear infinite; }
   @keyframes fall-rain { from { transform: translateY(0) rotate(15deg); } to { transform: translateY(110vh) rotate(15deg); } }
-  @keyframes fall-snow {
-    0% { transform: translateY(0) translateX(0); }
-    50% { transform: translateY(55vh) translateX(30px); }
-    100% { transform: translateY(110vh) translateX(-30px); }
-  }
+  @keyframes fall-snow { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(55vh) translateX(30px); } 100% { transform: translateY(110vh) translateX(-30px); } }
 
-  .splash {
-    position: absolute; bottom: 0; width: 10px; height: 4px;
-    border-radius: 50%; background: rgba(164, 201, 255, 0.6); animation: splash-anim 0.5s ease-out forwards;
-  }
+  .splash { position: absolute; bottom: 0; width: 10px; height: 4px; border-radius: 50%; background: rgba(164, 201, 255, 0.6); animation: splash-anim 0.5s ease-out forwards; }
   @keyframes splash-anim { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-10px); opacity: 0; } }
 
   #lightning { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 
   #ripples-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99; overflow: hidden; }
-  .ripple {
-    position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-  }
+  .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
   /* ================= 3. 主内容层 ================= */
-  .layout {
-    position: relative; z-index: 10;
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    height: 100%; padding: 5vh 4vw 3vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  }
-
+  .layout { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 100%; padding: 5vh 4vw 3vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
   .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
   .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; }
-  
-  .time {
-    font-size: 38vh;
-    font-weight: 700; line-height: 1;
-    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap;
-  }
+  .time { font-size: 38vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap; }
   .time-digit { display: inline-block; text-align: center; }
   .digit-anim { animation: rollUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes rollUp { 0% { transform: translateY(12%); opacity: 0; filter: blur(4px); } 100% { transform: translateY(0); opacity: 1; filter: blur(0); } }
-  
-  .time .colon {
-    color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw;
-    animation: blink 1s infinite;
-  }
+  .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
   /* ================= 4. 底部信息面板 ================= */
-  .dashboard {
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%; max-width: 1600px; padding: 0 2vw 2vh 2vw; gap: 2vw;
-  }
+  .dashboard { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1600px; padding: 0 2vw 2vh 2vw; gap: 2vw; }
 
   .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
@@ -175,16 +122,9 @@
   .hl-hi { color: #ff9e9e; }
   .hl-lo { color: #9ed2ff; }
 
-  .panel-middle {
-    display: flex; flex-direction: row; gap: 4vw; flex: 1.5; justify-content: center;
-  }
-  .data-group {
-    display: flex; flex-direction: column; gap: 1.5vh; justify-content: center;
-  }
-  .data-item { 
-    display: flex; align-items: center; gap: 0.5vw; 
-    font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap;
-  }
+  .panel-middle { display: flex; flex-direction: row; gap: 4vw; flex: 1.5; justify-content: center; }
+  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
+  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
   .data-icon { font-size: 2.2vh; }
   .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.6vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
@@ -192,9 +132,7 @@
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
   .panel-right { display: flex; flex-direction: row; gap: 3vw; flex: 1; justify-content: flex-end; }
-  .trend-group {
-    display: flex; flex-direction: column; gap: 1.5vh; justify-content: center;
-  }
+  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
   .trend-row { display: flex; align-items: center; gap: 1vw; font-size: 2vh; min-width: 110px; }
   .trend-day { color: rgba(255,255,255,0.7); font-size: 1.8vh; width: 3.5em; }
   .trend-icon { font-size: 2.5vh; width: 1.5em; text-align: center; }
@@ -554,21 +492,108 @@
     return parts[1] + "/" + parts[2];
   }
 
-  // ================= 3. 修复网络请求：增加错误抛出和时间戳 =================
-  function fetchQWeather() {
-    if (!QW_KEY) {
-      document.getElementById('w-desc').textContent = "未填Key";
-      return;
-    }
-    var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
-    var timestamp = new Date().getTime(); // 防止Safari顽固缓存
+  /* ================= 终极天气请求：和风优先，失败自动降级到 Open-Meteo ================= */
+  
+  // 降级接口：Open-Meteo
+  function fetchOpenMeteoFallback() {
+    document.getElementById('w-desc').innerHTML = '<span style="color:#ff9e9e">跨域降级中...</span>';
     
-    // 1. 获取实时天气
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + 
+              '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' + 
+              '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto';
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 10000;
+    
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4 && xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          
+          var nowCode = data.current.weather_code;
+          var wmo = nowCode;
+          var d0 = data.daily, d1 = data.daily, d2 = data.daily, d3 = data.daily, d4 = data.daily;
+          
+          document.getElementById('w-temp').textContent = Math.round(data.current.temperature_2m) + '°';
+          document.getElementById('w-desc').textContent = "OpenMeteo: " + getWmoIconEmoji(wmo);
+          document.getElementById('w-hum').textContent = data.current.relative_humidity_2m + '%';
+          document.getElementById('w-feel').textContent = Math.round(data.current.apparent_temperature) + '°';
+          document.getElementById('w-wind').textContent = Math.round(data.current.wind_speed_10m) + ' km/h';
+
+          document.querySelector('.hl-hi').textContent = '↑ 最高 ' + Math.round(d0.temperature_2m_max[0]) + '°';
+          document.querySelector('.hl-lo').textContent = '↓ 最低 ' + Math.round(d0.temperature_2m_min[0]) + '°';
+
+          // 填充 OpenMeteo 未来数据
+          document.getElementById('t1-date').textContent = formatDate(d1.time[1]);
+          document.getElementById('t1-icon').textContent = getWmoIconEmoji(d1.weather_code[1]);
+          document.getElementById('t1-hi').textContent = Math.round(d1.temperature_2m_max[1]) + '°';
+          document.getElementById('t1-lo').textContent = Math.round(d1.temperature_2m_min[1]) + '°';
+
+          document.getElementById('t2-date').textContent = formatDate(d2.time[2]);
+          document.getElementById('t2-icon').textContent = getWmoIconEmoji(d2.weather_code[2]);
+          document.getElementById('t2-hi').textContent = Math.round(d2.temperature_2m_max[2]) + '°';
+          document.getElementById('t2-lo').textContent = Math.round(d2.temperature_2m_min[2]) + '°';
+
+          document.getElementById('t3-date').textContent = formatDate(d3.time[3]);
+          document.getElementById('t3-icon').textContent = getWmoIconEmoji(d3.weather_code[3]);
+          document.getElementById('t3-hi').textContent = Math.round(d3.temperature_2m_max[3]) + '°';
+          document.getElementById('t3-lo').textContent = Math.round(d3.temperature_2m_min[3]) + '°';
+
+          document.getElementById('t4-date').textContent = formatDate(d4.time[4]);
+          document.getElementById('t4-icon').textContent = getWmoIconEmoji(d4.weather_code[4]);
+          document.getElementById('t4-hi').textContent = Math.round(d4.temperature_2m_max[4]) + '°';
+          document.getElementById('t4-lo').textContent = Math.round(d4.temperature_2m_min[4]) + '°';
+
+          var nowTime = new Date();
+          var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
+          var srMins = parseInt(data.daily.sunrise[0].substring(11, 13)) * 60 + parseInt(data.daily.sunrise[0].substring(14, 16));
+          var ssMins = parseInt(data.daily.sunset[0].substring(11, 13)) * 60 + parseInt(data.daily.sunset[0].substring(14, 16));
+          isNight = (nowMins < srMins || nowMins > ssMins);
+          if (FORCE_NIGHT) isNight = true;
+
+          setWeatherEffect(wmo, parseInt(data.current.temperature_2m));
+          
+          // 降级 AQI
+          var xhrAqi = new XMLHttpRequest();
+          xhrAqi.open('GET', 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + LAT + '&longitude=' + LON + '&current=us_aqi', true);
+          xhrAqi.onreadystatechange = function() {
+            if (xhrAqi.readyState === 4 && xhrAqi.status === 200) {
+              var aqiData = JSON.parse(xhrAqi.responseText);
+              if(aqiData.current && aqiData.current.us_aqi !== null) {
+                var aqi = Math.round(aqiData.current.us_aqi);
+                var aqiEl = document.getElementById('w-aqi');
+                aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
+                if (aqi <= 50) aqiEl.classList.add('aqi-1');
+                else if (aqi <= 100) aqiEl.classList.add('aqi-2');
+                else if (aqi <= 150) aqiEl.classList.add('aqi-3');
+                else if (aqi <= 200) aqiEl.classList.add('aqi-4');
+                else if (aqi <= 300) aqiEl.classList.add('aqi-5');
+                else aqiEl.classList.add('aqi-6');
+              }
+            }
+          };
+          xhrAqi.send();
+        } catch(e) {
+          document.getElementById('w-desc').textContent = "解析错误";
+        }
+      }
+    };
+    xhr.send();
+  }
+
+  // 主接口：和风天气
+  function fetchQWeather() {
+    if (!QW_KEY) { fetchOpenMeteoFallback(); return; }
+    var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
+    var timestamp = new Date().getTime();
+    
     var xhrNow = new XMLHttpRequest();
     xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc + '&t=' + timestamp, true);
     xhrNow.setRequestHeader('X-QW-Api-Key', QW_KEY);
-    xhrNow.timeout = 10000; // 10秒超时
+    xhrNow.timeout = 8000;
     
+    // 只要出现 status 0（跨域被拦）或超时，立即降级
     xhrNow.onreadystatechange = function() {
       if (xhrNow.readyState === 4) {
         if (xhrNow.status === 200) {
@@ -583,26 +608,19 @@
               document.getElementById('w-feel').textContent = now.feelsLike + '°';
               document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
               setWeatherEffect(wmo, parseInt(now.temp));
-            } else {
-              document.getElementById('w-desc').textContent = "API拒绝: " + data.code;
             }
-          } catch(e) {
-            document.getElementById('w-desc').textContent = "解析错误";
-          }
-        } else {
-          document.getElementById('w-desc').textContent = "网络错: " + xhrNow.status;
+          } catch(e) {}
+        } else if (xhrNow.status === 0 || xhrNow.status >= 400) {
+          fetchOpenMeteoFallback(); // 触发降级
         }
       }
     };
-    xhrNow.ontimeout = function() { document.getElementById('w-desc').textContent = "请求超时"; };
+    xhrNow.ontimeout = function() { fetchOpenMeteoFallback(); };
     xhrNow.send();
 
-    // 2. 获取 7 天预报
     var xhr7d = new XMLHttpRequest();
     xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc + '&t=' + timestamp, true);
     xhr7d.setRequestHeader('X-QW-Api-Key', QW_KEY);
-    xhr7d.timeout = 10000;
-    
     xhr7d.onreadystatechange = function() {
       if (xhr7d.readyState === 4 && xhr7d.status === 200) {
         try {
@@ -645,12 +663,9 @@
     };
     xhr7d.send();
 
-    // 3. 获取空气质量
     var xhrAqi = new XMLHttpRequest();
     xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans&t=' + timestamp, true);
     xhrAqi.setRequestHeader('X-QW-Api-Key', QW_KEY);
-    xhrAqi.timeout = 10000;
-    
     xhrAqi.onreadystatechange = function() {
       if (xhrAqi.readyState === 4 && xhrAqi.status === 200) {
         try {
