@@ -106,7 +106,6 @@
   .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
-  /* 彻底锁死时间容器，防止溢出 */
   .clock-container { 
     display: flex; align-items: center; justify-content: center; 
     flex-grow: 1; width: 100%; overflow: hidden; 
@@ -136,12 +135,14 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
   /* ================= 4. 底部信息面板 ================= */
+  /* 关键修复：增加 gap 到 5vw，让左中右彻底拉开距离 */
   .dashboard {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-    width: 100%; max-width: 1600px; gap: 2vw;
+    width: 100%; max-width: 1600px; gap: 5vw;
   }
 
-  .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; min-width: 300px; justify-content: flex-start; }
+  /* 左侧：天气和温度 */
+  .panel-left { display: flex; align-items: center; gap: 1.5vw; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -171,16 +172,13 @@
   .hl-hi { color: #ff9e9e; }
   .hl-lo { color: #9ed2ff; }
 
-  /* 中间数据：改为两行两列 */
+  /* 中间数据：强制 2x2 网格 */
   .panel-middle {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5vh 3vw;
-    text-align: left; 
-    flex: 1.2; 
-    align-content: center; 
-    min-width: 280px;
-    justify-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5vh 2vw;
+    justify-content: center;
+    flex: 1;
   }
   .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
   .data-icon { font-size: 2.2vh; }
@@ -189,16 +187,22 @@
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧未来趋势：增加至 3 行（明天、后天、大后天） */
-  .panel-right { display: flex; flex-direction: column; gap: 1.2vh; flex: 1; align-items: flex-end; min-width: 200px; }
-  .trend-row { display: flex; align-items: center; gap: 1.5vw; font-size: 2vh; }
-  .trend-day { color: rgba(255,255,255,0.7); width: 3.5em; text-align: right; }
-  .trend-icon { font-size: 3vh; width: 1.5em; text-align: center; }
-  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; width: 5.5em; text-align: right; }
+  /* 右侧 4 天趋势：强制 2x2 网格 */
+  .panel-right { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5vh 2vw; 
+    justify-content: flex-end; 
+    flex: 1;
+  }
+  .trend-row { display: flex; align-items: center; gap: 0.5vw; font-size: 2vh; }
+  .trend-day { color: rgba(255,255,255,0.7); width: 2.5em; text-align: right; font-size: 1.8vh; }
+  .trend-icon { font-size: 2.5vh; width: 1.5em; text-align: center; }
+  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
-  /* iPad 横屏 */
+  /* iPad 横屏微调 */
   @media (min-width: 900px) and (orientation: landscape) {
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
@@ -207,15 +211,15 @@
     .data-item { font-size: 2.2vh; }
     .data-icon { font-size: 2.6vh; }
     .trend-row { font-size: 2.2vh; }
-    .panel-middle { gap: 2vh 4vw; }
+    .trend-day { font-size: 2vh; }
   }
 
   /* iPad 竖屏 / 手机竖屏 */
   @media (max-width: 900px), (orientation: portrait) {
-    .dashboard { flex-direction: column; gap: 2vh; justify-content: center; padding-bottom: 2vh; }
-    .panel-left { width: 100%; flex: none; justify-content: center; }
-    .panel-middle { width: 100%; flex: none; grid-template-columns: repeat(2, 1fr); gap: 1.5vh 5vw; }
-    .panel-right { width: 100%; flex: none; flex-direction: row; justify-content: center; gap: 4vw; }
+    .dashboard { flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 2vh; }
+    .panel-left { width: 100%; justify-content: center; }
+    .panel-middle { width: 100%; gap: 2vh 10vw; }
+    .panel-right { width: 100%; gap: 2vh 10vw; }
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 8vh; }
   }
@@ -249,6 +253,7 @@
     </div>
 
     <div class="dashboard">
+      <!-- 左侧：天气、当前温度、最高最低温 -->
       <div class="panel-left">
         <div class="weather-icon-container">
           <div class="wx-icon-box" id="w-icon-box">
@@ -258,7 +263,7 @@
             <div class="snow-dots"><i></i><i></i><i></i></div>
             <div class="lightning-bolt"></div>
           </div>
-          <div class="weather-desc" id="w-desc">加载中</div>
+          <div class="weather-desc" id="w-desc">加载中...</div>
         </div>
         <div class="temp-main" id="w-temp">--°</div>
         <div class="temp-hilo">
@@ -267,7 +272,7 @@
         </div>
       </div>
 
-      <!-- 删除了日出落与紫外线，剩下四项按两行两列显示 -->
+      <!-- 中间：2行2列数据 -->
       <div class="panel-middle">
         <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
         <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
@@ -275,22 +280,27 @@
         <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
       </div>
 
-      <!-- 增加了大后天的趋势 -->
+      <!-- 右侧：4天预报（2行2列，用日期显示） -->
       <div class="panel-right">
         <div class="trend-row">
-          <span class="trend-day">明天</span>
+          <span class="trend-day" id="d1-date">--/--</span>
           <span class="trend-icon" id="t1-icon">☁️</span>
           <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
         </div>
         <div class="trend-row">
-          <span class="trend-day">后天</span>
+          <span class="trend-day" id="d2-date">--/--</span>
           <span class="trend-icon" id="t2-icon">☁️</span>
           <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
         </div>
         <div class="trend-row">
-          <span class="trend-day">大后天</span>
+          <span class="trend-day" id="d3-date">--/--</span>
           <span class="trend-icon" id="t3-icon">☁️</span>
           <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
+        </div>
+        <div class="trend-row">
+          <span class="trend-day" id="d4-date">--/--</span>
+          <span class="trend-icon" id="t4-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
         </div>
       </div>
     </div>
@@ -302,7 +312,6 @@
   var QW_KEY  = '8709550fa84b4c07bbe107387bf8ea80'; 
 
   var TEST_WEATHER = -1; 
-  var FORCE_NIGHT = false; 
   var LAT = 31.0322; var LON = 121.2238;
   var isNight = false;
 
@@ -540,7 +549,13 @@
     if (wmoCode >= 95) return '⛈️'; return '🌤️';
   }
 
-  // ====== 网络请求 ======
+  // 将日期 "2026-12-07" 转换为 "12/07"
+  function formatDateStr(dateStr) {
+    if(!dateStr) return "--/--";
+    return dateStr.substring(5).replace('-', '/');
+  }
+
+  // ====== 网络请求（增加了超时与错误捕获，防止 iPad 卡死） ======
   function fetchQWeather() {
     if (!QW_KEY) return;
     var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
@@ -550,9 +565,9 @@
     xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc, true);
     xhrNow.setRequestHeader('X-QW-Api-Key', QW_KEY);
     xhrNow.timeout = 5000;
-    xhrNow.onreadystatechange = function() {
-      if (xhrNow.readyState === 4) {
-        if (xhrNow.status === 200) {
+    xhrNow.onload = function() {
+      if (xhrNow.status === 200) {
+        try {
           var data = JSON.parse(xhrNow.responseText);
           if (data.code === "200") {
             var now = data.now;
@@ -566,48 +581,68 @@
             document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
             
             setWeatherEffect(wmo, parseInt(now.temp));
+          } else {
+            document.getElementById('w-desc').textContent = "数据错误 " + data.code;
           }
+        } catch(e) {
+          document.getElementById('w-desc').textContent = "解析失败";
         }
+      } else {
+        document.getElementById('w-desc').textContent = "网络错误(" + xhrNow.status + ")";
       }
     };
+    xhrNow.onerror = function() { document.getElementById('w-desc').textContent = "断网或跨域"; };
+    xhrNow.ontimeout = function() { document.getElementById('w-desc').textContent = "请求超时"; };
     xhrNow.send();
 
-    // 2. 7天预报（用于提取今天到未来几天的信息）
+    // 2. 未来 7 天预报
     var xhr7d = new XMLHttpRequest();
     xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc, true);
     xhr7d.setRequestHeader('X-QW-Api-Key', QW_KEY);
-    xhr7d.onreadystatechange = function() {
-      if (xhr7d.readyState === 4 && xhr7d.status === 200) {
-        var data = JSON.parse(xhr7d.responseText);
-        if (data.code === "200") {
-          // d0=今天, d1=明天, d2=后天, d3=大后天
-          var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3];
-          
-          document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
-          document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
-          
-          var wmo1 = qwToWmo(d1.iconDay);
-          document.getElementById('t1-icon').textContent = getWmoIconEmoji(wmo1);
-          document.getElementById('t1-hi').textContent = d1.tempMax + '°';
-          document.getElementById('t1-lo').textContent = d1.tempMin + '°';
+    xhr7d.onload = function() {
+      if (xhr7d.status === 200) {
+        try {
+          var data = JSON.parse(xhr7d.responseText);
+          if (data.code === "200") {
+            var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
+            
+            // 今日最高最低温
+            document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
+            document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
+            
+            // 提取未来 4 天（d1~d4），使用日期代替文字
+            document.getElementById('d1-date').textContent = formatDateStr(d1.fxDate);
+            var wmo1 = qwToWmo(d1.iconDay);
+            document.getElementById('t1-icon').textContent = getWmoIconEmoji(wmo1);
+            document.getElementById('t1-hi').textContent = d1.tempMax + '°';
+            document.getElementById('t1-lo').textContent = d1.tempMin + '°';
 
-          var wmo2 = qwToWmo(d2.iconDay);
-          document.getElementById('t2-icon').textContent = getWmoIconEmoji(wmo2);
-          document.getElementById('t2-hi').textContent = d2.tempMax + '°';
-          document.getElementById('t2-lo').textContent = d2.tempMin + '°';
+            document.getElementById('d2-date').textContent = formatDateStr(d2.fxDate);
+            var wmo2 = qwToWmo(d2.iconDay);
+            document.getElementById('t2-icon').textContent = getWmoIconEmoji(wmo2);
+            document.getElementById('t2-hi').textContent = d2.tempMax + '°';
+            document.getElementById('t2-lo').textContent = d2.tempMin + '°';
 
-          var wmo3 = qwToWmo(d3.iconDay);
-          document.getElementById('t3-icon').textContent = getWmoIconEmoji(wmo3);
-          document.getElementById('t3-hi').textContent = d3.tempMax + '°';
-          document.getElementById('t3-lo').textContent = d3.tempMin + '°';
+            document.getElementById('d3-date').textContent = formatDateStr(d3.fxDate);
+            var wmo3 = qwToWmo(d3.iconDay);
+            document.getElementById('t3-icon').textContent = getWmoIconEmoji(wmo3);
+            document.getElementById('t3-hi').textContent = d3.tempMax + '°';
+            document.getElementById('t3-lo').textContent = d3.tempMin + '°';
 
-          // 计算日夜（基于今天的日出日落）
-          var nowTime = new Date();
-          var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
-          var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
-          var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
-          isNight = (nowMins < srMins || nowMins > ssMins);
-        }
+            document.getElementById('d4-date').textContent = formatDateStr(d4.fxDate);
+            var wmo4 = qwToWmo(d4.iconDay);
+            document.getElementById('t4-icon').textContent = getWmoIconEmoji(wmo4);
+            document.getElementById('t4-hi').textContent = d4.tempMax + '°';
+            document.getElementById('t4-lo').textContent = d4.tempMin + '°';
+
+            // 判断日夜
+            var nowTime = new Date();
+            var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
+            var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
+            var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
+            isNight = (nowMins < srMins || nowMins > ssMins);
+          }
+        } catch(e) {}
       }
     };
     xhr7d.send();
@@ -616,20 +651,22 @@
     var xhrAqi = new XMLHttpRequest();
     xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans', true);
     xhrAqi.setRequestHeader('X-QW-Api-Key', QW_KEY);
-    xhrAqi.onreadystatechange = function() {
-      if (xhrAqi.readyState === 4 && xhrAqi.status === 200) {
-        var data = JSON.parse(xhrAqi.responseText);
-        var idx = data.indexes || [];
-        var hit = null;
-        for(var i=0; i<idx.length; i++){ if(idx[i].code === 'cn-mee') { hit = idx[i]; break; } }
-        if (hit && hit.aqi !== null) {
-          var aqi = Math.round(hit.aqi);
-          var aqiEl = document.getElementById('w-aqi');
-          aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
-          if (aqi <= 50) aqiEl.classList.add('aqi-1'); else if (aqi <= 100) aqiEl.classList.add('aqi-2');
-          else if (aqi <= 150) aqiEl.classList.add('aqi-3'); else if (aqi <= 200) aqiEl.classList.add('aqi-4');
-          else if (aqi <= 300) aqiEl.classList.add('aqi-5'); else aqiEl.classList.add('aqi-6');
-        }
+    xhrAqi.onload = function() {
+      if (xhrAqi.status === 200) {
+        try {
+          var data = JSON.parse(xhrAqi.responseText);
+          var idx = data.indexes || [];
+          var hit = null;
+          for(var i=0; i<idx.length; i++){ if(idx[i].code === 'cn-mee') { hit = idx[i]; break; } }
+          if (hit && hit.aqi !== null) {
+            var aqi = Math.round(hit.aqi);
+            var aqiEl = document.getElementById('w-aqi');
+            aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
+            if (aqi <= 50) aqiEl.classList.add('aqi-1'); else if (aqi <= 100) aqiEl.classList.add('aqi-2');
+            else if (aqi <= 150) aqiEl.classList.add('aqi-3'); else if (aqi <= 200) aqiEl.classList.add('aqi-4');
+            else if (aqi <= 300) aqiEl.classList.add('aqi-5'); else aqiEl.classList.add('aqi-6');
+          }
+        } catch(e) {}
       }
     };
     xhrAqi.send();
