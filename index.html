@@ -18,6 +18,11 @@
     background-color: #000;
   }
 
+  /* 强制所有文字不换行 */
+  .header, .date, .lunar, .weather-desc, .temp-main, .temp-hilo, .hl-hi, .hl-lo, .data-item, .trend-row, .trend-day, .trend-temp {
+    white-space: nowrap !important;
+  }
+
   /* ================= 1. 动态天空 ================= */
   #sky-bg {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -80,10 +85,14 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
   /* ================= 4. 底部信息面板 ================= */
-  .dashboard { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1800px; padding: 0 2vw 2vh 2vw; gap: 2vw; }
+  /* 修改为 Grid 布局，强制不被挤压 */
+  .dashboard { 
+    display: flex; justify-content: space-between; align-items: center; 
+    width: 100%; max-width: 1800px; padding: 0 2vw 2vh 2vw; gap: 3vw; 
+  }
   
-  /* 左侧：当前天气 */
-  .panel-left { display: flex; align-items: center; gap: 2vw; flex: 1; justify-content: flex-start; }
+  /* 左侧 */
+  .panel-left { display: flex; align-items: center; gap: 2vw; flex-shrink: 0; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -115,67 +124,66 @@
   .icon-fog .wx-cloud { width: 80%; height: 25%; top: 20%; left: 10%; background: rgba(200, 200, 200, 0.7); }
   .icon-fog .wx-cloud:nth-child(2) { top: 55%; }
 
-  .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; white-space: nowrap; z-index: 2; }
-  .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
+  .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; z-index: 2; }
+  .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; flex-shrink: 0; }
   
-  /* 左侧：调整了最高最低温的间距，防止重叠 */
-  .temp-hilo { display: flex; flex-direction: column; gap: 2.5vh; font-size: 2.4vh; margin-left: 1vw; white-space: nowrap; line-height: 1.2; }
+  /* 强制左侧温差分行 */
+  .temp-hilo { display: flex; flex-direction: column; gap: 1.5vh; font-size: 2.4vh; margin-left: 1.5vw; flex-shrink: 0; }
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
-  /* 中间：调整了字体大小和上下、左右间距 */
-  .panel-middle { display: flex; flex-direction: row; gap: 6vw; flex: 1.5; justify-content: center; }
-  .data-group { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; }
-  .data-item { display: flex; align-items: center; gap: 0.8vw; font-size: 2.4vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
-  .data-icon { font-size: 2.8vh; }
-  .aqi-pill { padding: 0.4vh 1vw; border-radius: 20px; font-size: 2vh; font-weight: bold; color: #000; }
+  /* 中间：使用固定宽度或者合理比例，强制不换行 */
+  .panel-middle { display: flex; flex-direction: row; gap: 4vw; flex-grow: 1; justify-content: center; min-width: fit-content; }
+  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
+  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 2vh; color: rgba(255,255,255,0.9); }
+  .data-icon { font-size: 2.4vh; }
+  .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.8vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧：扩大了最小宽度和上下间距，防止挤压 */
-  .panel-right { display: flex; flex-direction: row; gap: 4vw; flex: 1; justify-content: flex-end; }
-  .trend-group { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; }
-  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2.4vh; min-width: 150px; }
-  .trend-day { color: rgba(255,255,255,0.7); font-size: 2.2vh; width: 3.5em; }
-  .trend-icon { font-size: 3.2vh; width: 1.5em; text-align: center; }
-  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2.4vh; }
+  /* 右侧：强制最小宽度，绝不挤压 */
+  .panel-right { display: flex; flex-direction: row; gap: 2vw; flex-shrink: 0; justify-content: flex-end; }
+  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
+  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5vw; font-size: 2vh; min-width: 130px; }
+  .trend-day { color: rgba(255,255,255,0.7); font-size: 1.8vh; width: 3.5em; }
+  .trend-icon { font-size: 2.8vh; width: 1.5em; text-align: center; }
+  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2vh; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
-  /* ================= 5. 响应式排版 (专为横屏 iPad 放大) ================= */
-  @media (orientation: portrait) {
+  /* ================= 5. 响应式排版 (按屏幕宽度区分，避免误判) ================= */
+  /* 手机端及极窄屏 */
+  @media (max-width: 768px) {
     .time { font-size: 20vw; } 
-    .dashboard { flex-direction: column; gap: 4vh; justify-content: center; }
-    .panel-left, .panel-middle, .panel-right { width: 100%; justify-content: space-evenly; gap: 0; }
-    .panel-left { justify-content: center; }
+    .dashboard { flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 4vh; }
+    .panel-left { width: 100%; flex: none; justify-content: center; }
+    .panel-middle { width: 100%; flex: none; justify-content: space-evenly; gap: 0; flex-wrap: wrap;}
+    .panel-right { width: 100%; flex: none; justify-content: space-evenly; gap: 0; flex-wrap: wrap;}
     .weather-icon-container { width: 10vh; height: 10vh; }
-    .temp-main { font-size: 8vh; }
-    .panel-middle { gap: 10vw; }
-    .temp-hilo { font-size: 2.2vh; gap: 1.5vh; }
+    .temp-main { font-size: 9vh; }
+    .temp-hilo { font-size: 2vh; gap: 1vh;}
   }
 
-  @media (orientation: landscape) and (min-width: 900px) {
+  /* iPad 横屏及大屏电脑 (宽度 > 768px 一律强行横排) */
+  @media (min-width: 769px) {
     .time { font-size: 42vh; } 
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
-    .weather-desc { font-size: 2.4vh; }
+    .weather-desc { font-size: 2.2vh; }
     
-    /* 大屏下放大左侧温差间距 */
-    .temp-hilo { font-size: 3vh; gap: 3vh; }
+    .temp-hilo { font-size: 2.8vh; gap: 2.5vh; }
     
-    /* 大屏下放大中间数据 */
-    .data-item { font-size: 3vh; gap: 1vw; }
-    .data-icon { font-size: 3.5vh; }
-    .data-group { gap: 3vh; }
-    .aqi-pill { font-size: 2.4vh; padding: 0.5vh 1.2vw; }
+    .data-item { font-size: 2.6vh; gap: 0.8vw; }
+    .data-icon { font-size: 3.2vh; }
+    .data-group { gap: 2.5vh; }
+    .aqi-pill { font-size: 2.2vh; padding: 0.3vh 1vw; }
     
-    /* 大屏下放大右侧趋势 */
-    .trend-row { font-size: 3vh; min-width: 180px; }
-    .trend-day { font-size: 2.8vh; }
-    .trend-icon { font-size: 4vh; }
-    .trend-temp { font-size: 3vh; }
-    .trend-group { gap: 3vh; }
+    .trend-row { font-size: 2.6vh; min-width: 160px; }
+    .trend-day { font-size: 2.4vh; }
+    .trend-icon { font-size: 3.5vh; }
+    .trend-temp { font-size: 2.6vh; }
+    .trend-group { gap: 2.5vh; }
   }
 </style>
 </head>
