@@ -18,15 +18,15 @@
     background-color: #000;
   }
 
-  /* 强制所有文字不换行 */
-  .header, .date, .lunar, .weather-desc, .temp-main, .temp-hilo, .hl-hi, .hl-lo, .data-item, .trend-row, .trend-day, .trend-temp {
+  /* 全局锁定不换行 */
+  .header, .date, .lunar, .weather-desc, .temp-main, .temp-hilo, .hl-hi, .hl-lo, .data-item, .trend-row, .trend-day, .trend-temp, .aqi-pill {
     white-space: nowrap !important;
   }
 
-  /* ================= 1. 动态天空 ================= */
+  /* ================= 1. 动态天空与日夜切换 ================= */
   #sky-bg {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 0; overflow: hidden; transition: background 1s ease; 
+    z-index: 0; overflow: hidden; transition: background 2s ease; 
   }
   .sky-clear { background: linear-gradient(to bottom, #2980b9, #6dd5fa); }
   .sky-cloudy { background: linear-gradient(to bottom, #4e657a, #9eb4c6); }
@@ -40,10 +40,10 @@
   .sky-night { background: linear-gradient(to bottom, #070e15, #162436, #1a324a); }
   .sky-night-cloudy { background: linear-gradient(to bottom, #0d151e, #1e2d3d); }
 
-  #sun { position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh; background: #ffd700; border-radius: 50%; box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); opacity: 0; transition: opacity 1s ease; z-index: 2; }
-  #moon { position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh; background: #f5f3ce; border-radius: 50%; box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3); opacity: 0; transition: opacity 1s ease; z-index: 2; }
+  #sun { position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh; background: #ffd700; border-radius: 50%; box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); opacity: 0; transition: opacity 2s ease; z-index: 2; }
+  #moon { position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh; background: #f5f3ce; border-radius: 50%; box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3); opacity: 0; transition: opacity 2s ease; z-index: 2; }
   #moon::after { content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%; background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027; }
-  #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; z-index: 2; }
+  #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s ease; z-index: 2; }
   .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
@@ -70,8 +70,14 @@
   .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
-  /* ================= 3. 主内容层 ================= */
-  .layout { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 100%; padding: 5vh 3vw 3vh 3vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
+  /* ================= 3. 主内容层与防烧屏 ================= */
+  .layout { 
+    position: relative; z-index: 10; 
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; 
+    height: 100%; padding: 5vh 3vw 3vh 3vw; 
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); 
+    transition: transform 60s ease-in-out; /* 防烧屏平滑移动 */
+  }
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
   .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
@@ -84,15 +90,20 @@
   .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 底部信息面板 ================= */
-  /* 修改为 Grid 布局，强制不被挤压 */
+  /* ================= 4. 底部信息面板 (彻底摒弃 Flex 挤压，使用 Grid) ================= */
   .dashboard { 
-    display: flex; justify-content: space-between; align-items: center; 
-    width: 100%; max-width: 1800px; padding: 0 2vw 2vh 2vw; gap: 3vw; 
+    display: grid; 
+    /* 将底部划分为三块：左 30%，中 40%，右 30% */
+    grid-template-columns: 3fr 4fr 3fr; 
+    align-items: center; 
+    width: 100%; 
+    max-width: 1600px; 
+    padding: 0 2vw 2vh 2vw; 
+    gap: 2vw;
   }
   
   /* 左侧 */
-  .panel-left { display: flex; align-items: center; gap: 2vw; flex-shrink: 0; }
+  .panel-left { display: flex; align-items: center; gap: 2vw; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -125,65 +136,80 @@
   .icon-fog .wx-cloud:nth-child(2) { top: 55%; }
 
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; z-index: 2; }
-  .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; flex-shrink: 0; }
+  .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
   
-  /* 强制左侧温差分行 */
-  .temp-hilo { display: flex; flex-direction: column; gap: 1.5vh; font-size: 2.4vh; margin-left: 1.5vw; flex-shrink: 0; }
+  /* 左侧最高最低温分行 */
+  .temp-hilo { display: flex; flex-direction: column; gap: 1.5vh; font-size: 2.4vh; margin-left: 1.5vw; }
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
-  /* 中间：使用固定宽度或者合理比例，强制不换行 */
-  .panel-middle { display: flex; flex-direction: row; gap: 4vw; flex-grow: 1; justify-content: center; min-width: fit-content; }
-  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
-  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 2vh; color: rgba(255,255,255,0.9); }
+  /* 中间：使用 CSS Grid 分成两列，彻底防挤压 */
+  .panel-middle { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 1.5vh 2vw; 
+    justify-items: center;
+  }
+  .data-item { 
+    display: flex; align-items: center; gap: 0.5vw; 
+    font-size: 2vh; color: rgba(255,255,255,0.9); 
+  }
   .data-icon { font-size: 2.4vh; }
   .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.8vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧：强制最小宽度，绝不挤压 */
-  .panel-right { display: flex; flex-direction: row; gap: 2vw; flex-shrink: 0; justify-content: flex-end; }
-  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
-  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5vw; font-size: 2vh; min-width: 130px; }
+  /* 右侧：也是两列 Grid */
+  .panel-right { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 1.5vh 1vw; 
+    justify-items: end;
+  }
+  .trend-row { 
+    display: flex; align-items: center; justify-content: space-between; 
+    gap: 0.5vw; font-size: 2vh; width: 100%;
+  }
   .trend-day { color: rgba(255,255,255,0.7); font-size: 1.8vh; width: 3.5em; }
   .trend-icon { font-size: 2.8vh; width: 1.5em; text-align: center; }
   .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2vh; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
-  /* ================= 5. 响应式排版 (按屏幕宽度区分，避免误判) ================= */
-  /* 手机端及极窄屏 */
+  /* ================= 5. 响应式排版 ================= */
+  /* 手机端及极窄屏 (竖屏) */
   @media (max-width: 768px) {
     .time { font-size: 20vw; } 
-    .dashboard { flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 4vh; }
+    .dashboard { display: flex; flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 4vh; }
     .panel-left { width: 100%; flex: none; justify-content: center; }
-    .panel-middle { width: 100%; flex: none; justify-content: space-evenly; gap: 0; flex-wrap: wrap;}
-    .panel-right { width: 100%; flex: none; justify-content: space-evenly; gap: 0; flex-wrap: wrap;}
+    .panel-middle { width: 100%; flex: none; grid-template-columns: 1fr 1fr; gap: 2vh;}
+    .panel-right { width: 100%; flex: none; grid-template-columns: 1fr 1fr; gap: 2vh;}
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 9vh; }
     .temp-hilo { font-size: 2vh; gap: 1vh;}
   }
 
-  /* iPad 横屏及大屏电脑 (宽度 > 768px 一律强行横排) */
+  /* iPad 横屏及大屏电脑 (强制不挤压) */
   @media (min-width: 769px) {
     .time { font-size: 42vh; } 
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
     .weather-desc { font-size: 2.2vh; }
     
-    .temp-hilo { font-size: 2.8vh; gap: 2.5vh; }
+    /* 彻底拉开间距 */
+    .temp-hilo { font-size: 3vh; gap: 3vh; margin-left: 2vw; }
     
+    .panel-middle { gap: 3vh 4vw; }
     .data-item { font-size: 2.6vh; gap: 0.8vw; }
     .data-icon { font-size: 3.2vh; }
-    .data-group { gap: 2.5vh; }
     .aqi-pill { font-size: 2.2vh; padding: 0.3vh 1vw; }
     
-    .trend-row { font-size: 2.6vh; min-width: 160px; }
+    .panel-right { gap: 3vh 3vw; }
+    .trend-row { font-size: 2.6vh; }
     .trend-day { font-size: 2.4vh; }
     .trend-icon { font-size: 3.5vh; }
     .trend-temp { font-size: 2.6vh; }
-    .trend-group { gap: 2.5vh; }
   }
 </style>
 </head>
@@ -233,43 +259,35 @@
         </div>
       </div>
 
-      <!-- 中间 -->
+      <!-- 中间 (Grid 布局) -->
       <div class="panel-middle">
-        <div class="data-group">
-          <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
-          <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
-        </div>
-        <div class="data-group">
-          <div class="data-item"><span class="data-icon">🌬️</span><span>风速:</span><span id="w-wind">--</span></div>
-          <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
-        </div>
+        <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
+        <div class="data-item"><span class="data-icon">🌬️</span><span>风速:</span><span id="w-wind">--</span></div>
+        <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
+        <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
       </div>
 
-      <!-- 右侧 -->
+      <!-- 右侧 (Grid 布局) -->
       <div class="panel-right">
-        <div class="trend-group">
-          <div class="trend-row">
-            <span class="trend-day" id="t1-date">明天</span>
-            <span class="trend-icon" id="t1-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
-          </div>
-          <div class="trend-row">
-            <span class="trend-day" id="t2-date">后天</span>
-            <span class="trend-icon" id="t2-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
-          </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t1-date">明天</span>
+          <span class="trend-icon" id="t1-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
         </div>
-        <div class="trend-group">
-          <div class="trend-row">
-            <span class="trend-day" id="t3-date">--</span>
-            <span class="trend-icon" id="t3-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
-          </div>
-          <div class="trend-row">
-            <span class="trend-day" id="t4-date">--</span>
-            <span class="trend-icon" id="t4-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
-          </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t3-date">--</span>
+          <span class="trend-icon" id="t3-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
+        </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t2-date">后天</span>
+          <span class="trend-icon" id="t2-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
+        </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t4-date">--</span>
+          <span class="trend-icon" id="t4-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
         </div>
       </div>
     </div>
@@ -286,6 +304,14 @@
   var lastWmo = -99;
   var lastIsNight = null;
   var fetchTimer = null;
+
+  // ================= 1. 防烧屏功能恢复 =================
+  setInterval(function() {
+    var layout = document.getElementById('main-layout');
+    var x = (Math.random() - 0.5) * 4;
+    var y = (Math.random() - 0.5) * 4;
+    layout.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+  }, 60000);
 
   // 涟漪
   var ripplesContainer = document.getElementById('ripples-container');
@@ -340,7 +366,7 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // ================= 天空与特效 =================
+  // ================= 2. 日夜切换功能恢复 =================
   function createStars() {
     var container = document.getElementById('stars');
     if(container.innerHTML !== '') return;
