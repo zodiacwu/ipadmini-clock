@@ -135,13 +135,11 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
   /* ================= 4. 底部信息面板 ================= */
-  /* 关键修复：增加 gap 到 5vw，让左中右彻底拉开距离 */
   .dashboard {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
     width: 100%; max-width: 1600px; gap: 5vw;
   }
 
-  /* 左侧：天气和温度 */
   .panel-left { display: flex; align-items: center; gap: 1.5vw; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
@@ -196,7 +194,7 @@
     flex: 1;
   }
   .trend-row { display: flex; align-items: center; gap: 0.5vw; font-size: 2vh; }
-  .trend-day { color: rgba(255,255,255,0.7); width: 2.5em; text-align: right; font-size: 1.8vh; }
+  .trend-day { color: rgba(255,255,255,0.7); width: 2.8em; text-align: right; font-size: 1.8vh; }
   .trend-icon { font-size: 2.5vh; width: 1.5em; text-align: center; }
   .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
   .trend-temp .t-hi { color: #ff9e9e; }
@@ -253,7 +251,6 @@
     </div>
 
     <div class="dashboard">
-      <!-- 左侧：天气、当前温度、最高最低温 -->
       <div class="panel-left">
         <div class="weather-icon-container">
           <div class="wx-icon-box" id="w-icon-box">
@@ -272,7 +269,6 @@
         </div>
       </div>
 
-      <!-- 中间：2行2列数据 -->
       <div class="panel-middle">
         <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
         <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
@@ -280,7 +276,6 @@
         <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
       </div>
 
-      <!-- 右侧：4天预报（2行2列，用日期显示） -->
       <div class="panel-right">
         <div class="trend-row">
           <span class="trend-day" id="d1-date">--/--</span>
@@ -549,21 +544,20 @@
     if (wmoCode >= 95) return '⛈️'; return '🌤️';
   }
 
-  // 将日期 "2026-12-07" 转换为 "12/07"
   function formatDateStr(dateStr) {
     if(!dateStr) return "--/--";
     return dateStr.substring(5).replace('-', '/');
   }
 
-  // ====== 网络请求（增加了超时与错误捕获，防止 iPad 卡死） ======
+  // ====== 网络请求（将 Header 改为 URL 参数） ======
   function fetchQWeather() {
     if (!QW_KEY) return;
     var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
     
     // 1. 实时天气
     var xhrNow = new XMLHttpRequest();
-    xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc, true);
-    xhrNow.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    // 【修复跨域】将 Key 放在 URL 参数中
+    xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc + '&key=' + QW_KEY, true);
     xhrNow.timeout = 5000;
     xhrNow.onload = function() {
       if (xhrNow.status === 200) {
@@ -591,14 +585,13 @@
         document.getElementById('w-desc').textContent = "网络错误(" + xhrNow.status + ")";
       }
     };
-    xhrNow.onerror = function() { document.getElementById('w-desc').textContent = "断网或跨域"; };
+    xhrNow.onerror = function() { document.getElementById('w-desc').textContent = "跨域或断网"; };
     xhrNow.ontimeout = function() { document.getElementById('w-desc').textContent = "请求超时"; };
     xhrNow.send();
 
-    // 2. 未来 7 天预报
+    // 2. 7天预报
     var xhr7d = new XMLHttpRequest();
-    xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc, true);
-    xhr7d.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc + '&key=' + QW_KEY, true);
     xhr7d.onload = function() {
       if (xhr7d.status === 200) {
         try {
@@ -606,11 +599,9 @@
           if (data.code === "200") {
             var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
             
-            // 今日最高最低温
             document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
             document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
             
-            // 提取未来 4 天（d1~d4），使用日期代替文字
             document.getElementById('d1-date').textContent = formatDateStr(d1.fxDate);
             var wmo1 = qwToWmo(d1.iconDay);
             document.getElementById('t1-icon').textContent = getWmoIconEmoji(wmo1);
@@ -635,7 +626,6 @@
             document.getElementById('t4-hi').textContent = d4.tempMax + '°';
             document.getElementById('t4-lo').textContent = d4.tempMin + '°';
 
-            // 判断日夜
             var nowTime = new Date();
             var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
             var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
@@ -649,8 +639,7 @@
 
     // 3. AQI
     var xhrAqi = new XMLHttpRequest();
-    xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans', true);
-    xhrAqi.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans&key=' + QW_KEY, true);
     xhrAqi.onload = function() {
       if (xhrAqi.status === 200) {
         try {
