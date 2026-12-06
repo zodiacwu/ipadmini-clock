@@ -44,12 +44,10 @@
   .sky-fog { 
     background: linear-gradient(to bottom, #8a9ba8, #b8c6d1),
                 radial-gradient(ellipse at top, rgba(255,255,255,0.2) 0%, transparent 70%);
-    background-blend-mode: normal;
   }
   .sky-night-fog { 
     background: linear-gradient(to bottom, #1b2635, #2a3b4c),
-                radial-gradient(ellipse at bottom, rgba(160, 180, 200, 0.15) 0%, transparent 70%);
-    background-blend-mode: normal;
+                radial-gradient(ellipse at bottom, rgba(160, 180, 200, 0.2) 0%, transparent 70%);
   }
 
   #sun { 
@@ -59,11 +57,14 @@
     opacity: 0; transition: opacity 1.5s ease; z-index: 2; 
   }
 
+  /* 【核心修复】去除了月亮上的 filter 滤镜，改用纯色加背景光晕，避免旧版 Safari 吞掉元素 */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
     opacity: 0; transition: opacity 1.5s ease; z-index: 2;
+    border-radius: 50%;
+    box-shadow: 0 0 25px 5px rgba(255,253,231,0.15); /* 用容器发光代替滤镜 */
   }
-  .moon-svg { width: 100%; height: 100%; transform: rotate(-15deg); filter: drop-shadow(0 0 10px rgba(255,253,231,0.5)); }
+  .moon-svg { width: 100%; height: 100%; transform: rotate(-15deg); }
 
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
   .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
@@ -100,10 +101,9 @@
   .date { font-size: 2.5rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.6rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
-  /* 【核心修复】放弃复杂函数，默认给一个足够大的基准字号 */
   .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; overflow: hidden; }
   .time { 
-    font-size: 40vh; /* 默认给横向的大字号，防止 Safari 回退到默认 16px */
+    font-size: 40vh; 
     font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap; 
   }
   .time-digit { display: inline-block; text-align: center; }
@@ -179,9 +179,8 @@
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
-  /* 【核心修复】不用 min()/max()，直接用宽高定死 */
   @media (orientation: portrait) {
-    .time { font-size: 28vw; } /* 竖屏用 28vw，确保占满宽度 */
+    .time { font-size: 28vw; } 
     .panel-weather { gap: 5vw; }
     .weather-icon-container { width: 14vh; height: 14vh; }
     .temp-main { font-size: 12vh; }
@@ -197,7 +196,7 @@
   }
 
   @media (orientation: landscape) {
-    .time { font-size: 40vh; } /* 横屏用 40vh */
+    .time { font-size: 40vh; } 
     .weather-icon-container { width: 18vh; height: 18vh; }
     .temp-main { font-size: 18vh; }
     .weather-desc { font-size: 2.8vh; }
@@ -311,10 +310,12 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
+  // 月相计算
   function updateMoonShape(d) {
     var pathEl = document.getElementById('moon-shape');
-    if (d === 1) { pathEl.setAttribute('d', ''); return; }
-    if (d >= 14 && d <= 16) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0'); return; }
+    if (d === 1) { pathEl.setAttribute('d', ''); return; } // 初一看不见
+    if (d >= 14 && d <= 16) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0'); return; } // 十五满月
+    
     var phase = (d - 1) / 29.53 * 2 * Math.PI;
     var cos = Math.cos(phase);
     var rx = 50 * Math.abs(cos);
@@ -338,6 +339,8 @@
   function updateClock() {
     var now = new Date();
     document.getElementById('date').textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 " + weekDays[now.getDay()];
+    
+    // 【核心修复】强制在刚加载时就算出月相，而不是等到第二天
     try {
       var l = toLunar(now);
       document.getElementById('lunar').textContent = yearStr(l.y) + " " + MONS[l.m-1] + "月" + dayStr(l.d);
@@ -434,7 +437,9 @@
 
     if (isNight) {
       sky.classList.add(isFoggy ? 'sky-night-fog' : ((wmoCode === 1 || wmoCode === 2) ? 'sky-night-cloudy' : 'sky-night'));
-      if (isFoggy) { moon.style.opacity = '0.3'; } else { moon.style.opacity = '1'; }
+      
+      // 【核心修复】雾天不要再把透明度降到 0.3，直接给 0.8，保证 iPad 也能看见
+      if (isFoggy) { moon.style.opacity = '0.8'; } else { moon.style.opacity = '1'; }
       
       if (wmoCode === 0 || wmoCode === 1) { createStars(); stars.style.opacity = '1'; }
       
