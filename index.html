@@ -22,11 +22,12 @@
     white-space: nowrap !important;
   }
 
-  /* ================= 1. 动态天空 ================= */
+  /* ================= 1. 动态天空与日夜切换 ================= */
   #sky-bg {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     z-index: 0; overflow: hidden; transition: background 2s ease; 
   }
+  
   /* 白天 */
   .sky-clear { background: linear-gradient(to bottom, #2980b9, #6dd5fa); }
   .sky-cloudy { background: linear-gradient(to bottom, #4e657a, #9eb4c6); }
@@ -35,26 +36,62 @@
   .sky-rain-heavy { background: linear-gradient(to bottom, #111b24, #223446); }
   .sky-snow { background: linear-gradient(to bottom, #6a7d8f, #cdd9e5); }
   .sky-thunder { background: linear-gradient(to bottom, #0a1117, #162433); }
-  .sky-fog { background: linear-gradient(to bottom, #586c7c, #a7b9c8); }
+  .sky-fog { background: linear-gradient(to bottom, #758b9c, #a2b8c8); }
   .sky-default { background: #0f1115; }
+  
   /* 夜晚 */
   .sky-night { background: linear-gradient(to bottom, #0a1128, #1c2e4a); }
   .sky-night-cloudy { background: linear-gradient(to bottom, #0d1526, #1c2a3d); }
 
-  #sun { position: absolute; top: 10%; right: 15%; width: 18vh; height: 18vh; background: #ffd700; border-radius: 50%; box-shadow: 0 0 80px 30px rgba(255, 215, 0, 0.4); opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
-  #moon { position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh; background: #fffde7; border-radius: 50%; box-shadow: 0 0 50px 15px rgba(255, 253, 231, 0.3); opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
-  #moon::after { content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%; background: inherit; border-radius: 50%; box-shadow: inset -20px 0 0 0 #0a1128; }
+  /* 太阳 */
+  #sun { 
+    position: absolute; top: 10%; right: 15%; width: 18vh; height: 18vh; 
+    background: #ffd700; border-radius: 50%; 
+    box-shadow: 0 0 80px 30px rgba(255, 215, 0, 0.4); 
+    opacity: 0; transition: opacity 1.5s ease; z-index: 2; 
+  }
   
+  /* 真实的农历月相月亮 */
+  #moon {
+    position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
+    background: #fffde7; border-radius: 50%;
+    box-shadow: 0 0 50px 15px rgba(255, 253, 231, 0.3);
+    opacity: 0; transition: opacity 1.5s ease; z-index: 2;
+    overflow: hidden;
+  }
+  /* 月坑纹理 */
+  #moon::before {
+    content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.05) 10%, transparent 20%),
+                radial-gradient(circle at 70% 60%, rgba(0,0,0,0.08) 15%, transparent 25%),
+                radial-gradient(circle at 20% 70%, rgba(0,0,0,0.06) 8%, transparent 15%);
+  }
+  /* 月相阴影层（由 JS 动态修改 borderRadius 或 translate） */
+  #moon-shadow {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: #0a1128; border-radius: 50%; transform: translateX(0);
+    transition: transform 1s ease;
+  }
+  
+  /* 星星 */
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
   .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
+  /* 逼真的云层 */
   #clouds-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
-  .cloud { position: absolute; left: -300px; border-radius: 50px; animation: drift linear infinite; }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .cloud::before { width: 50%; height: 120%; top: -60%; left: 10%; }
-  .cloud::after { width: 40%; height: 100%; top: -40%; right: 10%; }
-  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 400px)); } }
+  .cloud { 
+    position: absolute; left: -300px; 
+    filter: blur(8px); /* 让边缘毛茸茸 */
+    animation: drift linear infinite;
+  }
+  .cloud-core {
+    position: absolute; background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .cloud-core::before, .cloud-core::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
+  
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 600px)); } }
 
   /* ================= 2. 雨雪与特效 ================= */
   #weather-bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 4; overflow: hidden; }
@@ -66,11 +103,12 @@
   @keyframes splash-anim { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-10px); opacity: 0; } }
   #lightning { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 
+  /* 指尖涟漪 */
   #ripples-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99; overflow: hidden; }
   .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
-  /* ================= 3. 主内容层 ================= */
+  /* ================= 3. 主内容层 (防烧屏) ================= */
   .layout { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 100%; padding: 5vh 3vw 4vh 3vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); transition: transform 60s ease-in-out; }
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
   .date { font-size: 2.5rem; font-weight: 400; letter-spacing: 0.1em; }
@@ -84,75 +122,45 @@
   .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 极简底部信息 & 全新高质感图标 ================= */
+  /* ================= 4. 极简底部信息 & 高质感图标 ================= */
   .dashboard { display: flex; justify-content: center; align-items: center; width: 100%; max-width: 1200px; padding-bottom: 2vh; }
   .panel-weather { display: flex; align-items: center; gap: 4vw; }
   
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 18vh; height: 18vh; justify-content: center; }
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
   
-  /* 新图标基础元件：毛玻璃云朵 */
-  .i-cloud {
-    position: absolute; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(220,230,240,0.7));
-    border-radius: 50px; z-index: 2;
-    box-shadow: inset -4px -4px 10px rgba(0,0,0,0.1), 0 8px 15px rgba(0,0,0,0.2);
-    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-    animation: float-cloud 4s ease-in-out infinite alternate;
-  }
+  /* 图标库 (同上一版) */
+  .i-cloud { position: absolute; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(220,230,240,0.7)); border-radius: 50px; z-index: 2; box-shadow: inset -4px -4px 10px rgba(0,0,0,0.1), 0 8px 15px rgba(0,0,0,0.2); backdrop-filter: blur(5px); animation: float-cloud 4s ease-in-out infinite alternate; }
   .i-cloud::before, .i-cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; box-shadow: inherit; }
   .i-cloud::before { width: 55%; height: 140%; top: -65%; left: 12%; }
   .i-cloud::after { width: 45%; height: 120%; top: -45%; right: 12%; }
-
-  /* 太阳元件 */
-  .i-sun {
-    position: absolute; background: radial-gradient(circle, #fff7a1, #ffd700);
-    border-radius: 50%; z-index: 1;
-    box-shadow: 0 0 20px 5px rgba(255, 215, 0, 0.6);
-    top: 15%; left: 15%; width: 50%; height: 50%;
-  }
-
-  /* 雨滴/雪花容器 */
+  .i-sun { position: absolute; background: radial-gradient(circle, #fff7a1, #ffd700); border-radius: 50%; z-index: 1; box-shadow: 0 0 20px 5px rgba(255, 215, 0, 0.6); top: 15%; left: 15%; width: 50%; height: 50%; }
   .i-rain-lines, .i-snow-dots { position: absolute; bottom: -5%; left: 15%; width: 70%; height: 50%; z-index: 3; display: flex; justify-content: space-around; }
   
-  /* --- 状态一：晴天 --- */
   .icon-sunny .i-sun { width: 65%; height: 65%; top: 17.5%; left: 17.5%; animation: spin-sun 15s linear infinite; }
   @keyframes spin-sun { 100% { transform: rotate(360deg); } }
-
-  /* --- 状态二：多云 --- */
   .icon-cloudy .i-sun { top: 10%; left: 10%; width: 40%; height: 40%; }
   .icon-cloudy .i-cloud { width: 75%; height: 30%; bottom: 20%; left: 12.5%; }
-
-  /* --- 状态三：阴天 --- */
   .icon-overcast .i-cloud { width: 80%; height: 35%; top: 30%; left: 10%; background: linear-gradient(135deg, rgba(180,190,200,0.95), rgba(140,150,160,0.8)); animation-delay: -2s; }
-
-  /* --- 状态四：雨天 --- */
   .icon-rain .i-cloud { width: 80%; height: 35%; top: 15%; left: 10%; }
   .i-rain-lines i { width: 4px; height: 18px; background: linear-gradient(to bottom, #7cb3ff, transparent); border-radius: 2px; animation: fall-drop 0.8s linear infinite; }
   .i-rain-lines i:nth-child(2) { animation-delay: 0.2s; }
   .i-rain-lines i:nth-child(3) { animation-delay: 0.5s; }
   @keyframes fall-drop { 0% { transform: translateY(-10px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
-
-  /* --- 状态五：雪天 --- */
   .icon-snow .i-cloud { width: 80%; height: 35%; top: 15%; left: 10%; }
   .i-snow-dots i { width: 8px; height: 8px; background: #fff; border-radius: 50%; box-shadow: 0 0 5px #fff; animation: fall-snow-icon 1.5s linear infinite; }
   .i-snow-dots i:nth-child(2) { animation-delay: 0.4s; }
   .i-snow-dots i:nth-child(3) { animation-delay: 0.8s; }
   @keyframes fall-snow-icon { 0% { transform: translateY(-10px) scale(0.5); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(20px) scale(1); opacity: 0; } }
-
-  /* --- 状态六：雷阵雨 --- */
   .icon-thunder .i-cloud { width: 80%; height: 35%; top: 15%; left: 10%; background: linear-gradient(135deg, rgba(100,110,120,0.95), rgba(70,80,90,0.8)); }
   .i-lightning { position: absolute; bottom: 5%; left: 45%; width: 20%; height: 35%; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; animation: flash-bolt 1.5s infinite; filter: drop-shadow(0 0 8px #f1c40f); }
   @keyframes flash-bolt { 0%, 75%, 100% { opacity: 0; transform: scale(0.8); } 80%, 95% { opacity: 1; transform: scale(1); } }
-
-  /* --- 状态七：雾天 (全新设计，三条波浪线平移) --- */
   .icon-fog .i-fog-lines { position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
   .i-fog-lines span { display: block; height: 6px; border-radius: 10px; background: rgba(255,255,255,0.7); filter: blur(2px); margin: 4px 0; animation: fog-drift 6s ease-in-out infinite alternate; }
   .i-fog-lines span:nth-child(1) { width: 70%; }
   .i-fog-lines span:nth-child(2) { width: 90%; animation-delay: -2s; animation-duration: 5s; background: rgba(255,255,255,0.85); }
   .i-fog-lines span:nth-child(3) { width: 60%; animation-delay: -4s; animation-duration: 7s; }
   @keyframes fog-drift { 0% { transform: translateX(-10%); } 100% { transform: translateX(10%); } }
-
-  /* 隐藏所有默认元素，由状态类激活 */
   .wx-icon-box > div { display: none; }
   .icon-sunny .i-sun, .icon-cloudy .i-sun { display: block; }
   .icon-sunny .i-cloud, .icon-cloudy .i-cloud, .icon-overcast .i-cloud, .icon-rain .i-cloud, .icon-snow .i-cloud, .icon-thunder .i-cloud { display: block; }
@@ -160,7 +168,6 @@
   .icon-snow .i-snow-dots { display: flex; }
   .icon-thunder .i-lightning { display: block; }
   .icon-fog .i-fog-lines { display: flex; }
-
   @keyframes float-cloud { 0% { transform: translateY(0); } 100% { transform: translateY(-6px); } }
 
   /* ================= 5. 响应式排版 ================= */
@@ -194,7 +201,7 @@
 
   <div id="sky-bg">
     <div id="sun"></div>
-    <div id="moon"></div>
+    <div id="moon"><div id="moon-shadow"></div></div>
     <div id="stars"></div>
     <div id="clouds-container"></div>
   </div>
@@ -219,7 +226,6 @@
     <div class="dashboard">
       <div class="panel-weather">
         <div class="weather-icon-container">
-          <!-- 全新高质感图标结构 -->
           <div class="wx-icon-box" id="w-icon-box">
             <div class="i-sun"></div>
             <div class="i-cloud"></div>
@@ -244,7 +250,7 @@
 <script>
   var QW_HOST = 'nh2k5rpmta.re.qweatherapi.com'; 
   var QW_KEY  = '8709550fa84b4c07bbe107387bf8ea80'; 
-  var FORCE_NIGHT = false; // 强制测试黑夜开关
+  var FORCE_NIGHT = false; 
   
   var LAT = 31.0322; var LON = 121.2238;
   var lastWmo = -99;
@@ -258,7 +264,6 @@
   if (FORCE_NIGHT) isNight = true;
   var lastIsNight = isNight;
 
-  // 防烧屏
   setInterval(function() {
     var layout = document.getElementById('main-layout');
     var x = (Math.random() - 0.5) * 4;
@@ -266,7 +271,6 @@
     layout.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
   }, 60000);
 
-  // 涟漪
   var ripplesContainer = document.getElementById('ripples-container');
   function createRipple(x, y) {
     var ripple = document.createElement('div');
@@ -282,7 +286,7 @@
 
   var weekDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   
-  // 农历
+  // 农历数据
   var LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x0d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520];
   var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'], ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'], ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'], MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'], D1=['初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
   function lYearDays(y){ var i,sum=348; for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; } return sum+leapDays(y); }
@@ -305,13 +309,53 @@
     var el = document.getElementById(id); el.textContent = newVal;
     el.classList.remove('digit-anim'); void el.offsetWidth; el.classList.add('digit-anim');
   }
+  
+  // 动态计算月相，更新月亮阴影位置
+  function updateMoonPhase(date) {
+    var l = toLunar(date);
+    var d = l.d; // 农历日期 1-30
+    var shadow = document.getElementById('moon-shadow');
+    
+    // 根据月亮绕地球转的周期（约30天），把月亮的阴影在 x 轴上平移
+    // 满月（15）时阴影完全移开，初一（1）时阴影全覆盖
+    var percent = (d - 1) / 29; // 0 到 1
+    
+    // 使用 CSS translateX 移动黑色阴影层
+    // 如果 percent < 0.5 (上半月，从左向右亮)：阴影往左移
+    // 如果 percent > 0.5 (下半月，从右向左亮)：阴影往右移
+    // 为了简单且真实，我们使用宽度缩放/位移法
+    // 满月时阴影宽度为0，新月时阴影宽度为100%
+    
+    // 使用余弦函数计算阴影覆盖比例（初二到十五，阴影逐渐减小）
+    var phaseAngle = (d / 29.5) * 2 * Math.PI;
+    // 修改阴影层的 border-radius 或者直接用位移
+    // 这里我们用最硬核的位移算法，让圆影在圆盘上滑动
+    // 30天周期，初一是新月
+    var offset = Math.cos(phaseAngle); 
+    
+    if (d > 15) {
+       // 下半月，阴影从左向右遮挡
+       shadow.style.transform = 'translateX(' + (-(offset * 100)) + '%)';
+       shadow.style.borderRadius = '50%'; // 保持圆形
+    } else {
+       // 上半月，阴影从右向左退去（表现为右侧亮）
+       shadow.style.transform = 'translateX(' + (offset * 100) + '%)';
+       shadow.style.borderRadius = '50%';
+    }
+  }
+
   function updateClock() {
     var now = new Date();
     document.getElementById('date').textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 " + weekDays[now.getDay()];
     try {
       var l = toLunar(now);
       document.getElementById('lunar').textContent = yearStr(l.y) + " " + MONS[l.m-1] + "月" + dayStr(l.d);
+      // 每分钟更新一次月相
+      if (now.getMinutes() !== oldMinute) {
+        updateMoonPhase(now);
+      }
     } catch(e) { document.getElementById('lunar').textContent = "--"; }
+    
     var hours = now.getHours(); var minutes = now.getMinutes();
     if (hours < 10) hours = '0' + hours; if (minutes < 10) minutes = '0' + minutes;
     if (hours !== oldHour) { if (oldHour !== "") updateDigit('time-hour', hours); else document.getElementById('time-hour').textContent = hours; oldHour = hours; }
@@ -345,16 +389,35 @@
       container.appendChild(star);
     }
   }
+
+  // 生成逼真云朵
   function createClouds(container, count, color, maxWidth) {
     for (var i = 0; i < count; i++) {
-      var cloud = document.createElement('div'); cloud.className = 'cloud';
-      var w = 100 + Math.random() * maxWidth;
-      cloud.style.width = w + 'px'; cloud.style.height = (w * 0.4) + 'px';
-      cloud.style.background = color; cloud.style.top = (Math.random() * 50) + 'vh'; 
-      cloud.style.animationDuration = (40 + Math.random() * 40) + 's';
-      cloud.style.animationDelay = '-' + (Math.random() * 40) + 's';
-      cloud.style.opacity = isNight ? 0.2 + Math.random() * 0.3 : 0.4 + Math.random() * 0.5;
-      container.appendChild(cloud);
+      var cloudDiv = document.createElement('div'); 
+      cloudDiv.className = 'cloud';
+      
+      var w = 200 + Math.random() * maxWidth; // 云朵更大
+      cloudDiv.style.width = w + 'px'; 
+      cloudDiv.style.height = (w * 0.5) + 'px';
+      cloudDiv.style.top = (Math.random() * 40) + 'vh'; 
+      cloudDiv.style.animationDuration = (60 + Math.random() * 60) + 's'; // 更慢更自然
+      cloudDiv.style.animationDelay = '-' + (Math.random() * 60) + 's';
+      cloudDiv.style.opacity = isNight ? 0.1 + Math.random() * 0.2 : 0.6 + Math.random() * 0.4;
+      
+      // 用内部多层核心来拼出云朵
+      var core = document.createElement('div');
+      core.className = 'cloud-core';
+      core.style.width = '60%'; core.style.height = '100%'; core.style.top = '0'; core.style.left = '20%';
+      core.style.background = color;
+      
+      var p1 = document.createElement('div');
+      p1.className = 'cloud-core'; p1.style.width = '50%'; p1.style.height = '120%'; p1.style.top = '-40%'; p1.style.left = '10%'; p1.style.background = color;
+      
+      var p2 = document.createElement('div');
+      p2.className = 'cloud-core'; p2.style.width = '40%'; p2.style.height = '90%'; p2.style.top = '-20%'; p2.style.right = '15%'; p2.style.background = color;
+
+      cloudDiv.appendChild(core); cloudDiv.appendChild(p1); cloudDiv.appendChild(p2);
+      container.appendChild(cloudDiv);
     }
   }
 
@@ -391,20 +454,21 @@
       
       if (wmoCode === 0 || wmoCode === 1) { createStars(); stars.style.opacity = '1'; }
       
-      if (wmoCode === 1 || wmoCode === 2) { createClouds(clouds, 3, 'rgba(100,110,130,0.6)', 120); }
-      else if (wmoCode === 3) { createClouds(clouds, 8, 'rgba(50,60,70,0.8)', 160); }
-      else if (wmoCode === 45 || wmoCode === 48) { createClouds(clouds, 6, 'rgba(150,160,170,0.4)', 200); }
-      else if ((wmoCode >= 51 && wmoCode <= 67) || (wmoCode >= 80 && wmoCode <= 82)) { createClouds(clouds, 7, 'rgba(30,40,50,0.9)', 180); }
-      else if (wmoCode >= 95) { createClouds(clouds, 9, 'rgba(10,15,20,0.95)', 200); }
+      // 夜晚的云，颜色深，透明度低
+      if (wmoCode === 1 || wmoCode === 2) { createClouds(clouds, 3, 'rgba(70,80,100,1)', 200); }
+      else if (wmoCode === 3) { createClouds(clouds, 5, 'rgba(50,60,70,1)', 250); }
+      else if (wmoCode === 45 || wmoCode === 48) { /* 雾天夜晚没云，只有雾 */ }
+      else if ((wmoCode >= 51 && wmoCode <= 67) || (wmoCode >= 80 && wmoCode <= 82)) { createClouds(clouds, 4, 'rgba(30,40,50,1)', 250); }
+      else if (wmoCode >= 95) { createClouds(clouds, 6, 'rgba(20,25,30,1)', 300); }
     } else {
       if (wmoCode === 0) { sky.classList.add('sky-clear'); sun.style.opacity = '1'; }
-      else if (wmoCode === 1 || wmoCode === 2) { sky.classList.add('sky-cloudy'); sun.style.opacity = wmoCode === 1 ? '0.8' : '0.3'; createClouds(clouds, wmoCode === 1 ? 4 : 7, 'rgba(255,255,255,0.7)', 120); }
-      else if (wmoCode === 3) { sky.classList.add('sky-overcast'); createClouds(clouds, 9, 'rgba(180,190,200,0.8)', 160); }
-      else if (wmoCode === 45 || wmoCode === 48) { sky.classList.add('sky-fog'); createClouds(clouds, 6, 'rgba(220,220,220,0.3)', 200); }
-      else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-light'); createClouds(clouds, 6, 'rgba(130,140,150,0.8)', 160); }
-      else if ([63, 65, 67, 81, 82].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-heavy'); createClouds(clouds, 8, 'rgba(60,70,80,0.95)', 180); }
-      else if ((wmoCode >= 71 && wmoCode <= 77) || (wmoCode >= 85 && wmoCode <= 86)) { sky.classList.add('sky-snow'); createClouds(clouds, 6, 'rgba(220,230,240,0.6)', 160); }
-      else if (wmoCode >= 95) { sky.classList.add('sky-thunder'); createClouds(clouds, 9, 'rgba(30,40,50,0.95)', 200); }
+      else if (wmoCode === 1 || wmoCode === 2) { sky.classList.add('sky-cloudy'); sun.style.opacity = wmoCode === 1 ? '0.8' : '0.3'; createClouds(clouds, wmoCode === 1 ? 3 : 5, 'rgba(255,255,255,1)', 200); }
+      else if (wmoCode === 3) { sky.classList.add('sky-overcast'); createClouds(clouds, 6, 'rgba(180,190,200,1)', 250); }
+      else if (wmoCode === 45 || wmoCode === 48) { sky.classList.add('sky-fog'); /* 雾天不显示云朵，只显示大雾背景 */ }
+      else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-light'); createClouds(clouds, 4, 'rgba(130,140,150,1)', 250); }
+      else if ([63, 65, 67, 81, 82].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-heavy'); createClouds(clouds, 5, 'rgba(60,70,80,1)', 280); }
+      else if ((wmoCode >= 71 && wmoCode <= 77) || (wmoCode >= 85 && wmoCode <= 86)) { sky.classList.add('sky-snow'); createClouds(clouds, 4, 'rgba(220,230,240,1)', 220); }
+      else if (wmoCode >= 95) { sky.classList.add('sky-thunder'); createClouds(clouds, 6, 'rgba(30,40,50,1)', 300); }
       else { sky.classList.add('sky-default'); }
     }
   }
