@@ -18,20 +18,18 @@
     background-color: #000;
   }
 
-  /* ================= 1. 动态天空与极光层 ================= */
+  /* ================= 1. 背景与特效层 ================= */
   #sky-bg {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     z-index: 0; overflow: hidden; transition: background 2s ease; 
   }
-  
   #aura {
     position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
     background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 60%);
-    filter: blur(80px);
-    opacity: 0.6;
-    transition: background 3s ease;
-    z-index: 1;
+    filter: blur(80px); opacity: 0.6; transition: background 3s ease;
+    animation: aura-move 15s ease-in-out infinite alternate; z-index: 1;
   }
+  @keyframes aura-move { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.1) translate(5%, 5%); } }
 
   .sky-clear { background: linear-gradient(to bottom, #2980b9, #6dd5fa); }
   .sky-cloudy { background: linear-gradient(to bottom, #4e657a, #9eb4c6); }
@@ -45,25 +43,12 @@
   .sky-night { background: linear-gradient(to bottom, #070e15, #162436, #1a324a); }
   .sky-night-cloudy { background: linear-gradient(to bottom, #0d151e, #1e2d3d); }
 
-  #sun {
-    position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh;
-    background: #ffd700; border-radius: 50%;
-    box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4);
-    opacity: 0; transition: opacity 2s ease; z-index: 2;
-  }
-  
-  #moon {
-    position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh;
-    background: #f5f3ce; border-radius: 50%;
-    box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3);
-    opacity: 0; transition: opacity 2s ease; z-index: 2;
-  }
-  #moon::after {
-    content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%;
-    background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027;
-  }
+  #sun { position: absolute; top: 8%; right: 12%; width: 15vh; height: 15vh; background: #ffd700; border-radius: 50%; box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); opacity: 0; transition: opacity 2s ease; z-index: 2; animation: sun-pulse 4s ease-in-out infinite alternate; }
+  @keyframes sun-pulse { 0% { box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.4); } 100% { box-shadow: 0 0 80px 40px rgba(255, 215, 0, 0.7); } }
+  #moon { position: absolute; top: 10%; right: 15%; width: 12vh; height: 12vh; background: #f5f3ce; border-radius: 50%; box-shadow: 0 0 40px 10px rgba(245, 243, 206, 0.3); opacity: 0; transition: opacity 2s ease; z-index: 2; }
+  #moon::after { content: ''; position: absolute; top: -5%; left: -15%; width: 100%; height: 100%; background: inherit; border-radius: 50%; box-shadow: inset -15px 0 0 0 #0f2027; }
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2s ease; z-index: 2; }
-  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite; }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
   #clouds-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
@@ -73,96 +58,76 @@
   .cloud::after { width: 40%; height: 100%; top: -40%; right: 10%; }
   @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 400px)); } }
 
-  /* ================= 2. 雨雪与特效 ================= */
   #weather-bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 4; overflow: hidden; }
-  .rain-drop {
-    position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(164, 201, 255, 0.8));
-    border-radius: 50px; transform: rotate(15deg); top: -100px; animation: fall-rain linear infinite;
-  }
-  .snow-flake {
-    position: absolute; width: 6px; height: 6px; background: rgba(255, 255, 255, 0.9);
-    border-radius: 50%; top: -10px; animation: fall-snow linear infinite;
-  }
+  .rain-drop { position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(164, 201, 255, 0.8)); border-radius: 50px; transform: rotate(15deg); top: -100px; animation: fall-rain linear infinite; }
+  .snow-flake { position: absolute; width: 6px; height: 6px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; top: -10px; animation: fall-snow linear infinite; }
   @keyframes fall-rain { from { transform: translateY(0) rotate(15deg); } to { transform: translateY(110vh) rotate(15deg); } }
   @keyframes fall-snow { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(55vh) translateX(30px); } 100% { transform: translateY(110vh) translateX(-30px); } }
-
   .splash { position: absolute; bottom: 0; width: 10px; height: 4px; border-radius: 50%; background: rgba(164, 201, 255, 0.6); animation: splash-anim 0.5s ease-out forwards; }
   @keyframes splash-anim { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-10px); opacity: 0; } }
-
   #lightning { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 
   #ripples-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99; overflow: hidden; }
   .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
-  /* ================= 3. 主内容层 ================= */
+  /* ================= 2. 主内容与排版 ================= */
   .layout {
     position: relative; z-index: 10;
     display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    height: 100%; padding: 4vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    height: 100%; padding: 5vh 4vw 3vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    transition: transform 60s ease-in-out;
   }
 
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
-  .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
-  .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
+  .date { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 400; letter-spacing: 0.1em; }
+  .lunar { font-size: clamp(1rem, 2vw, 1.5rem); color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
-  .clock-container { 
-    display: flex; align-items: center; justify-content: center; 
-    flex-grow: 1; width: 100%; overflow: hidden; 
-  }
-  
-  .time {
-    font-size: 42vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap;
-  }
-  
-  @media (orientation: portrait) {
-    .time { font-size: 26vw; }
-  }
-
+  .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; }
+  .time { font-size: max(18vh, 16vw); font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; }
   .time-digit { display: inline-block; text-align: center; }
-  
-  .digit-anim { animation: rollUp 0.3s ease-out; }
-  @keyframes rollUp {
-    0% { transform: translateY(15%); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-  
-  .time .colon {
-    color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw;
-    animation: blink 1s infinite; transform: translateY(-0.05em);
-  }
+  .digit-anim { animation: rollUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes rollUp { 0% { transform: translateY(12%); opacity: 0; filter: blur(4px); } 100% { transform: translateY(0); opacity: 1; filter: blur(0); } }
+  .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; transform: translateY(-0.05em); }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 底部信息面板 ================= */
+  /* ================= 3. 底部面板重新布局 ================= */
   .dashboard {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-    width: 100%; max-width: 1600px; gap: 5vw;
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: 1600px; padding: 0 2vw 2vh 2vw; gap: 2vw;
   }
 
-  .panel-left { display: flex; align-items: center; gap: 1.5vw; justify-content: flex-start; }
-  .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
+  .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; justify-content: flex-start; }
+  .weather-icon-container { display: flex; flex-direction: column; align-items: center; width: 12vh; height: 12vh; justify-content: center; }
   
+  /* 图标代码保持不变 */
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
   .wx-sun { position: absolute; width: 60%; height: 60%; background: #ffd700; border-radius: 50%; box-shadow: 0 0 15px rgba(255, 215, 0, 0.6); top: 10%; left: 10%; z-index: 1; }
   .wx-cloud { position: absolute; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border-radius: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 2; }
   .wx-cloud::before, .wx-cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
   .wx-cloud::before { width: 60%; height: 150%; top: -70%; left: 10%; }
   .wx-cloud::after { width: 50%; height: 130%; top: -50%; right: 10%; }
-  
-  .icon-sunny .wx-sun { width: 80%; height: 80%; top: 10%; left: 10%; }
+  .icon-sunny .wx-sun { width: 80%; height: 80%; top: 10%; left: 10%; animation: spin 15s linear infinite; }
   .icon-cloudy .wx-sun { width: 50%; height: 50%; top: 10%; left: 15%; }
   .icon-cloudy .wx-cloud { width: 70%; height: 35%; bottom: 20%; left: 15%; }
   .icon-overcast .wx-cloud { width: 80%; height: 40%; top: 30%; left: 10%; background: rgba(180, 190, 200, 0.9); }
   .icon-rain .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; }
   .icon-rain .rain-lines { position: absolute; bottom: 0; left: 20%; width: 60%; height: 40%; z-index: 3; display: flex; justify-content: space-around; }
   .icon-rain .rain-lines i { width: 3px; height: 15px; background: #7cb3ff; border-radius: 2px; animation: rain-drop-anim 1s linear infinite; }
+  .icon-rain .rain-lines i:nth-child(2) { animation-delay: 0.3s; }
+  .icon-rain .rain-lines i:nth-child(3) { animation-delay: 0.6s; }
+  @keyframes rain-drop-anim { 0% { transform: translateY(-5px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(15px); opacity: 0; } }
   .icon-snow .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; }
   .icon-snow .snow-dots { position: absolute; bottom: 0; left: 20%; width: 60%; height: 40%; z-index: 3; display: flex; justify-content: space-around; }
   .icon-snow .snow-dots i { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: snow-drop-anim 2s linear infinite; }
+  .icon-snow .snow-dots i:nth-child(2) { animation-delay: 0.6s; }
+  .icon-snow .snow-dots i:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes snow-drop-anim { 0% { transform: translateY(-5px) rotate(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(15px) rotate(180deg); opacity: 0; } }
   .icon-thunder .wx-cloud { width: 75%; height: 35%; top: 15%; left: 12%; background: rgba(100, 110, 120, 0.9); }
-  .icon-thunder .lightning-bolt { position: absolute; bottom: 0; left: 40%; width: 20%; height: 40%; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; }
+  .icon-thunder .lightning-bolt { position: absolute; bottom: 0; left: 40%; width: 20%; height: 40%; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; animation: flash-bolt 1s infinite; }
+  @keyframes flash-bolt { 0%, 80%, 100% { opacity: 0.2; } 85%, 95% { opacity: 1; } }
   .icon-fog .wx-cloud { width: 80%; height: 25%; top: 20%; left: 10%; background: rgba(200, 200, 200, 0.7); }
+  .icon-fog .wx-cloud:nth-child(2) { top: 55%; }
 
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; white-space: nowrap; z-index: 2; }
   .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
@@ -170,13 +135,12 @@
   .hl-hi { color: #ff9e9e; }
   .hl-lo { color: #9ed2ff; }
 
-  /* 中间数据：强制 2x2 网格 */
+  /* 修复中间：分两/三列组排布 */
   .panel-middle {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5vh 2vw;
-    justify-content: center;
-    flex: 1;
+    display: flex; flex-direction: row; gap: 2vw; flex: 1.5; justify-content: center;
+  }
+  .data-group {
+    display: flex; flex-direction: column; gap: 1.5vh;
   }
   .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
   .data-icon { font-size: 2.2vh; }
@@ -185,23 +149,22 @@
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧 4 天趋势：强制 2x2 网格 */
-  .panel-right { 
-    display: grid; 
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5vh 2vw; 
-    justify-content: flex-end; 
-    flex: 1;
+  /* 修复右侧：4 天预报，分两列组排布 */
+  .panel-right { display: flex; flex-direction: row; gap: 2vw; flex: 1; justify-content: flex-end; }
+  .trend-group {
+    display: flex; flex-direction: column; gap: 1.5vh;
   }
-  .trend-row { display: flex; align-items: center; gap: 0.5vw; font-size: 2vh; }
-  .trend-day { color: rgba(255,255,255,0.7); width: 2.8em; text-align: right; font-size: 1.8vh; }
+  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2vh; min-width: 120px; }
+  .trend-day { color: rgba(255,255,255,0.7); font-size: 1.8vh; width: 3em; }
   .trend-icon { font-size: 2.5vh; width: 1.5em; text-align: center; }
-  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 1.8vh; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
-  /* iPad 横屏微调 */
-  @media (min-width: 900px) and (orientation: landscape) {
+  /* ================= 响应式排版 ================= */
+  /* 横屏 / 宽屏 */
+  @media (min-width: 901px) {
+    .dashboard { flex-wrap: nowrap; }
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
     .weather-desc { font-size: 2.2vh; }
@@ -209,17 +172,22 @@
     .data-item { font-size: 2.2vh; }
     .data-icon { font-size: 2.6vh; }
     .trend-row { font-size: 2.2vh; }
-    .trend-day { font-size: 2vh; }
+    .trend-day { font-size: 2.2vh; }
+    .trend-icon { font-size: 3vh; }
+    .trend-temp { font-size: 2.2vh; }
   }
 
-  /* iPad 竖屏 / 手机竖屏 */
-  @media (max-width: 900px), (orientation: portrait) {
+  /* 竖屏 / 窄屏 */
+  @media (max-width: 900px) {
     .dashboard { flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 2vh; }
-    .panel-left { width: 100%; justify-content: center; }
-    .panel-middle { width: 100%; gap: 2vh 10vw; }
-    .panel-right { width: 100%; gap: 2vh 10vw; }
+    .panel-left { width: 100%; flex: none; justify-content: center; }
+    .panel-middle { width: 100%; flex: none; justify-content: space-evenly; gap: 0; }
+    .panel-right { width: 100%; flex: none; justify-content: space-evenly; gap: 0; }
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 8vh; }
+    .time { font-size: max(16vh, 22vw); }
+    
+    .trend-row { min-width: 130px; justify-content: flex-start; gap: 1.5vw;}
   }
 </style>
 </head>
@@ -251,6 +219,7 @@
     </div>
 
     <div class="dashboard">
+      <!-- 左面板 -->
       <div class="panel-left">
         <div class="weather-icon-container">
           <div class="wx-icon-box" id="w-icon-box">
@@ -260,7 +229,7 @@
             <div class="snow-dots"><i></i><i></i><i></i></div>
             <div class="lightning-bolt"></div>
           </div>
-          <div class="weather-desc" id="w-desc">加载中...</div>
+          <div class="weather-desc" id="w-desc">加载中</div>
         </div>
         <div class="temp-main" id="w-temp">--°</div>
         <div class="temp-hilo">
@@ -269,48 +238,59 @@
         </div>
       </div>
 
+      <!-- 中间面板：分三组，每组一列 (两列数据显示) -->
       <div class="panel-middle">
-        <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
-        <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
-        <div class="data-item"><span class="data-icon">🌬️</span><span>风速:</span><span id="w-wind">--</span></div>
-        <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
+        <div class="data-group">
+          <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
+          <div class="data-item"><span class="data-icon">💧</span><span>湿度:</span><span id="w-hum">--%</span></div>
+        </div>
+        <div class="data-group">
+          <div class="data-item"><span class="data-icon">🌬️</span><span>风速:</span><span id="w-wind">--</span></div>
+          <div class="data-item"><span class="data-icon">🌡️</span><span>体感:</span><span id="w-feel">--°</span></div>
+        </div>
+        <div class="data-group">
+          <div class="data-item"><span class="data-icon">🌅</span><span>日出落:</span><span id="w-sunrise" style="font-size:90%">--:--/--:--</span></div>
+          <div class="data-item"><span class="data-icon">☀️</span><span>紫外线:</span><span id="w-uv">--</span></div>
+        </div>
       </div>
 
+      <!-- 右侧面板：4 天预报，分两组，每组一列 (两列天数) -->
       <div class="panel-right">
-        <div class="trend-row">
-          <span class="trend-day" id="d1-date">--/--</span>
-          <span class="trend-icon" id="t1-icon">☁️</span>
-          <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
+        <div class="trend-group">
+          <div class="trend-row">
+            <span class="trend-day" id="t1-date">明天</span>
+            <span class="trend-icon" id="t1-icon">☁️</span>
+            <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
+          </div>
+          <div class="trend-row">
+            <span class="trend-day" id="t2-date">后天</span>
+            <span class="trend-icon" id="t2-icon">☁️</span>
+            <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
+          </div>
         </div>
-        <div class="trend-row">
-          <span class="trend-day" id="d2-date">--/--</span>
-          <span class="trend-icon" id="t2-icon">☁️</span>
-          <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
-        </div>
-        <div class="trend-row">
-          <span class="trend-day" id="d3-date">--/--</span>
-          <span class="trend-icon" id="t3-icon">☁️</span>
-          <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
-        </div>
-        <div class="trend-row">
-          <span class="trend-day" id="d4-date">--/--</span>
-          <span class="trend-icon" id="t4-icon">☁️</span>
-          <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
+        <div class="trend-group">
+          <div class="trend-row">
+            <span class="trend-day" id="t3-date">--</span>
+            <span class="trend-icon" id="t3-icon">☁️</span>
+            <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
+          </div>
+          <div class="trend-row">
+            <span class="trend-day" id="t4-date">--</span>
+            <span class="trend-icon" id="t4-icon">☁️</span>
+            <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
 <script>
-  /* ================= 和风天气 API ================= */
   var QW_HOST = 'nh2k5rpmta.re.qweatherapi.com'; 
   var QW_KEY  = '8709550fa84b4c07bbe107387bf8ea80'; 
-
-  var TEST_WEATHER = -1; 
   var LAT = 31.0322; var LON = 121.2238;
   var isNight = false;
 
-  // 防烧屏微移动
+  // 防烧屏微移
   setInterval(function() {
     var layout = document.getElementById('main-layout');
     var x = (Math.random() - 0.5) * 3;
@@ -321,8 +301,7 @@
   // 涟漪
   var ripplesContainer = document.getElementById('ripples-container');
   function createRipple(x, y) {
-    var ripple = document.createElement('div');
-    ripple.className = 'ripple';
+    var ripple = document.createElement('div'); ripple.className = 'ripple';
     var size = Math.random() * 30 + 30;
     ripple.style.width = size + 'px'; ripple.style.height = size + 'px';
     ripple.style.left = x + 'px'; ripple.style.top = y + 'px';
@@ -337,7 +316,6 @@
   // 农历
   var LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x0d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520];
   var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'], ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'], ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'], MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'], D1=['初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
-  
   function lYearDays(y){ var i,sum=348; for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; } return sum+leapDays(y); }
   function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
   function leapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
@@ -447,8 +425,7 @@
     if (temp >= 28) color = 'rgba(255, 100, 100, 0.15)';
     else if (temp <= 10) color = 'rgba(100, 200, 255, 0.15)';
     else color = 'rgba(150, 255, 200, 0.12)';
-    if (wmoCode === 0 || wmoCode >= 95) aura.style.opacity = '0.2';
-    else aura.style.opacity = '0.8';
+    if (wmoCode === 0 || wmoCode >= 95) aura.style.opacity = '0.2'; else aura.style.opacity = '0.8';
     aura.style.background = 'radial-gradient(circle at 50% 50%, ' + color + ' 0%, transparent 60%)';
   }
 
@@ -459,10 +436,8 @@
       if (document.getElementById('weather-bg').innerHTML === '') return;
       var bg = document.getElementById('weather-bg');
       var splash = document.createElement('div');
-      splash.className = 'splash';
-      splash.style.left = Math.random() * 100 + 'vw';
-      var s = Math.random() * 0.5 + 0.5;
-      splash.style.transform = 'scale(' + s + ')';
+      splash.className = 'splash'; splash.style.left = Math.random() * 100 + 'vw';
+      var s = Math.random() * 0.5 + 0.5; splash.style.transform = 'scale(' + s + ')';
       bg.appendChild(splash);
       setTimeout(function() { if(splash.parentNode) splash.parentNode.removeChild(splash); }, 500);
     }, 150);
@@ -521,12 +496,8 @@
   }
 
   function setWeatherEffect(wmoCode, temp) {
-    updateSky(wmoCode); 
-    updateAura(temp, wmoCode);
-    setIconClass(wmoCode);
-    var bg = document.getElementById('weather-bg');
-    bg.innerHTML = ''; stopLightning(); stopSplash();
-
+    updateSky(wmoCode); updateAura(temp, wmoCode); setIconClass(wmoCode);
+    var bg = document.getElementById('weather-bg'); bg.innerHTML = ''; stopLightning(); stopSplash();
     if (wmoCode === 0) {}
     else if (wmoCode >= 1 && wmoCode <= 3) {}
     else if ((wmoCode >= 71 && wmoCode <= 77) || (wmoCode >= 85 && wmoCode <= 86)) { createSnow(50); }
@@ -537,125 +508,117 @@
   }
 
   function getWmoIconEmoji(wmoCode) {
-    if (wmoCode === 0) return '☀️'; if (wmoCode === 1 || wmoCode === 2) return '⛅'; if (wmoCode === 3) return '☁️';
-    if (wmoCode === 45 || wmoCode === 48) return '🌫️'; if (wmoCode >= 51 && wmoCode <= 57) return '🌦️';
-    if (wmoCode >= 61 && wmoCode <= 67) return '🌧️'; if (wmoCode >= 71 && wmoCode <= 77) return '❄️';
-    if (wmoCode >= 80 && wmoCode <= 82) return '🌧️'; if (wmoCode >= 85 && wmoCode <= 86) return '❄️';
-    if (wmoCode >= 95) return '⛈️'; return '🌤️';
+    if (wmoCode === 0) return '☀️';
+    if (wmoCode === 1 || wmoCode === 2) return '⛅';
+    if (wmoCode === 3) return '☁️';
+    if (wmoCode === 45 || wmoCode === 48) return '🌫️';
+    if (wmoCode >= 51 && wmoCode <= 57) return '🌦️';
+    if (wmoCode >= 61 && wmoCode <= 67) return '🌧️';
+    if (wmoCode >= 71 && wmoCode <= 77) return '❄️';
+    if (wmoCode >= 80 && wmoCode <= 82) return '🌧️';
+    if (wmoCode >= 85 && wmoCode <= 86) return '❄️';
+    if (wmoCode >= 95) return '⛈️';
+    return '🌤️';
   }
 
-  function formatDateStr(dateStr) {
-    if(!dateStr) return "--/--";
-    return dateStr.substring(5).replace('-', '/');
+  // 格式化日期为 MM/DD
+  function formatDate(fxDate) {
+    if(!fxDate) return "--";
+    var parts = fxDate.split("-");
+    return parts[1] + "/" + parts[2];
   }
 
-  // ====== 网络请求（将 Header 改为 URL 参数） ======
   function fetchQWeather() {
     if (!QW_KEY) return;
     var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
     
-    // 1. 实时天气
     var xhrNow = new XMLHttpRequest();
-    // 【修复跨域】将 Key 放在 URL 参数中
-    xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc + '&key=' + QW_KEY, true);
-    xhrNow.timeout = 5000;
-    xhrNow.onload = function() {
-      if (xhrNow.status === 200) {
-        try {
-          var data = JSON.parse(xhrNow.responseText);
-          if (data.code === "200") {
-            var now = data.now;
-            var wmo = qwToWmo(now.icon);
-            if (TEST_WEATHER !== -1) wmo = TEST_WEATHER;
-
-            document.getElementById('w-temp').textContent = now.temp + '°';
-            document.getElementById('w-desc').textContent = now.text;
-            document.getElementById('w-hum').textContent = now.humidity + '%';
-            document.getElementById('w-feel').textContent = now.feelsLike + '°';
-            document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
-            
-            setWeatherEffect(wmo, parseInt(now.temp));
-          } else {
-            document.getElementById('w-desc').textContent = "数据错误 " + data.code;
-          }
-        } catch(e) {
-          document.getElementById('w-desc').textContent = "解析失败";
+    xhrNow.open('GET', 'https://' + QW_HOST + '/v7/weather/now?location=' + loc, true);
+    xhrNow.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhrNow.onreadystatechange = function() {
+      if (xhrNow.readyState === 4 && xhrNow.status === 200) {
+        var data = JSON.parse(xhrNow.responseText);
+        if (data.code === "200") {
+          var now = data.now;
+          var wmo = qwToWmo(now.icon);
+          document.getElementById('w-temp').textContent = now.temp + '°';
+          document.getElementById('w-desc').textContent = now.text;
+          document.getElementById('w-hum').textContent = now.humidity + '%';
+          document.getElementById('w-feel').textContent = now.feelsLike + '°';
+          document.getElementById('w-wind').textContent = now.windSpeed + ' km/h';
+          setWeatherEffect(wmo, parseInt(now.temp));
         }
-      } else {
-        document.getElementById('w-desc').textContent = "网络错误(" + xhrNow.status + ")";
       }
     };
-    xhrNow.onerror = function() { document.getElementById('w-desc').textContent = "跨域或断网"; };
-    xhrNow.ontimeout = function() { document.getElementById('w-desc').textContent = "请求超时"; };
     xhrNow.send();
 
-    // 2. 7天预报
+    // 使用 7d 接口来获取 4 天趋势
     var xhr7d = new XMLHttpRequest();
-    xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc + '&key=' + QW_KEY, true);
-    xhr7d.onload = function() {
-      if (xhr7d.status === 200) {
-        try {
-          var data = JSON.parse(xhr7d.responseText);
-          if (data.code === "200") {
-            var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
-            
-            document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
-            document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
-            
-            document.getElementById('d1-date').textContent = formatDateStr(d1.fxDate);
-            var wmo1 = qwToWmo(d1.iconDay);
-            document.getElementById('t1-icon').textContent = getWmoIconEmoji(wmo1);
-            document.getElementById('t1-hi').textContent = d1.tempMax + '°';
-            document.getElementById('t1-lo').textContent = d1.tempMin + '°';
+    xhr7d.open('GET', 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc, true);
+    xhr7d.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhr7d.onreadystatechange = function() {
+      if (xhr7d.readyState === 4 && xhr7d.status === 200) {
+        var data = JSON.parse(xhr7d.responseText);
+        if (data.code === "200") {
+          var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
+          
+          document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
+          document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
+          
+          var srStr = d0.sunrise ? d0.sunrise.substring(11, 16) : "--:--";
+          var ssStr = d0.sunset ? d0.sunset.substring(11, 16) : "--:--";
+          document.getElementById('w-sunrise').textContent = srStr + ' / ' + ssStr;
+          document.getElementById('w-uv').textContent = d0.uvIndex;
 
-            document.getElementById('d2-date').textContent = formatDateStr(d2.fxDate);
-            var wmo2 = qwToWmo(d2.iconDay);
-            document.getElementById('t2-icon').textContent = getWmoIconEmoji(wmo2);
-            document.getElementById('t2-hi').textContent = d2.tempMax + '°';
-            document.getElementById('t2-lo').textContent = d2.tempMin + '°';
+          // 填充未来 4 天数据
+          document.getElementById('t1-date').textContent = formatDate(d1.fxDate);
+          document.getElementById('t1-icon').textContent = getWmoIconEmoji(qwToWmo(d1.iconDay));
+          document.getElementById('t1-hi').textContent = d1.tempMax + '°';
+          document.getElementById('t1-lo').textContent = d1.tempMin + '°';
 
-            document.getElementById('d3-date').textContent = formatDateStr(d3.fxDate);
-            var wmo3 = qwToWmo(d3.iconDay);
-            document.getElementById('t3-icon').textContent = getWmoIconEmoji(wmo3);
-            document.getElementById('t3-hi').textContent = d3.tempMax + '°';
-            document.getElementById('t3-lo').textContent = d3.tempMin + '°';
+          document.getElementById('t2-date').textContent = formatDate(d2.fxDate);
+          document.getElementById('t2-icon').textContent = getWmoIconEmoji(qwToWmo(d2.iconDay));
+          document.getElementById('t2-hi').textContent = d2.tempMax + '°';
+          document.getElementById('t2-lo').textContent = d2.tempMin + '°';
 
-            document.getElementById('d4-date').textContent = formatDateStr(d4.fxDate);
-            var wmo4 = qwToWmo(d4.iconDay);
-            document.getElementById('t4-icon').textContent = getWmoIconEmoji(wmo4);
-            document.getElementById('t4-hi').textContent = d4.tempMax + '°';
-            document.getElementById('t4-lo').textContent = d4.tempMin + '°';
+          document.getElementById('t3-date').textContent = formatDate(d3.fxDate);
+          document.getElementById('t3-icon').textContent = getWmoIconEmoji(qwToWmo(d3.iconDay));
+          document.getElementById('t3-hi').textContent = d3.tempMax + '°';
+          document.getElementById('t3-lo').textContent = d3.tempMin + '°';
 
-            var nowTime = new Date();
-            var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
-            var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
-            var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
-            isNight = (nowMins < srMins || nowMins > ssMins);
-          }
-        } catch(e) {}
+          document.getElementById('t4-date').textContent = formatDate(d4.fxDate);
+          document.getElementById('t4-icon').textContent = getWmoIconEmoji(qwToWmo(d4.iconDay));
+          document.getElementById('t4-hi').textContent = d4.tempMax + '°';
+          document.getElementById('t4-lo').textContent = d4.tempMin + '°';
+
+          var nowTime = new Date();
+          var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
+          var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
+          var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
+          isNight = (nowMins < srMins || nowMins > ssMins);
+        }
       }
     };
     xhr7d.send();
 
-    // 3. AQI
     var xhrAqi = new XMLHttpRequest();
-    xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans&key=' + QW_KEY, true);
-    xhrAqi.onload = function() {
-      if (xhrAqi.status === 200) {
-        try {
-          var data = JSON.parse(xhrAqi.responseText);
-          var idx = data.indexes || [];
-          var hit = null;
-          for(var i=0; i<idx.length; i++){ if(idx[i].code === 'cn-mee') { hit = idx[i]; break; } }
-          if (hit && hit.aqi !== null) {
-            var aqi = Math.round(hit.aqi);
-            var aqiEl = document.getElementById('w-aqi');
-            aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
-            if (aqi <= 50) aqiEl.classList.add('aqi-1'); else if (aqi <= 100) aqiEl.classList.add('aqi-2');
-            else if (aqi <= 150) aqiEl.classList.add('aqi-3'); else if (aqi <= 200) aqiEl.classList.add('aqi-4');
-            else if (aqi <= 300) aqiEl.classList.add('aqi-5'); else aqiEl.classList.add('aqi-6');
-          }
-        } catch(e) {}
+    xhrAqi.open('GET', 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans', true);
+    xhrAqi.setRequestHeader('X-QW-Api-Key', QW_KEY);
+    xhrAqi.onreadystatechange = function() {
+      if (xhrAqi.readyState === 4 && xhrAqi.status === 200) {
+        var data = JSON.parse(xhrAqi.responseText);
+        var idx = data.indexes || []; var hit = null;
+        for(var i=0; i<idx.length; i++){ if(idx[i].code === 'cn-mee' || idx[i].code === 'cn-mee-1h') { hit = idx[i]; break; } }
+        if (hit && hit.aqi !== null) {
+          var aqi = Math.round(hit.aqi); var aqiEl = document.getElementById('w-aqi');
+          aqiEl.textContent = aqi; aqiEl.className = 'aqi-pill ';
+          if (aqi <= 50) aqiEl.classList.add('aqi-1');
+          else if (aqi <= 100) aqiEl.classList.add('aqi-2');
+          else if (aqi <= 150) aqiEl.classList.add('aqi-3');
+          else if (aqi <= 200) aqiEl.classList.add('aqi-4');
+          else if (aqi <= 300) aqiEl.classList.add('aqi-5');
+          else aqiEl.classList.add('aqi-6');
+        }
       }
     };
     xhrAqi.send();
