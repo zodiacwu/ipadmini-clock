@@ -66,7 +66,7 @@
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
   /* ================= 3. 主内容层 ================= */
-  .layout { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 100%; padding: 5vh 4vw 3vh 4vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
+  .layout { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 100%; padding: 5vh 3vw 3vh 3vw; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
   .header { text-align: center; display: flex; flex-direction: column; gap: 0.8vh; }
   .date { font-size: 2.2rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.4rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
@@ -80,8 +80,10 @@
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
   /* ================= 4. 底部信息面板 ================= */
-  .dashboard { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1600px; padding: 0 2vw 2vh 2vw; gap: 2vw; }
-  .panel-left { display: flex; align-items: center; gap: 1.5vw; flex: 1; justify-content: flex-start; }
+  .dashboard { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1800px; padding: 0 2vw 2vh 2vw; gap: 2vw; }
+  
+  /* 左侧：当前天气 */
+  .panel-left { display: flex; align-items: center; gap: 2vw; flex: 1; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -115,50 +117,65 @@
 
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; white-space: nowrap; z-index: 2; }
   .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
-  .temp-hilo { display: flex; flex-direction: column; gap: 1vh; font-size: 2.2vh; margin-left: 1vw; white-space: nowrap; }
-  .hl-hi { color: #ff9e9e; }
-  .hl-lo { color: #9ed2ff; }
+  
+  /* 左侧：调整了最高最低温的间距，防止重叠 */
+  .temp-hilo { display: flex; flex-direction: column; gap: 2.5vh; font-size: 2.4vh; margin-left: 1vw; white-space: nowrap; line-height: 1.2; }
+  .hl-hi { color: #ff9e9e; display: block; }
+  .hl-lo { color: #9ed2ff; display: block; }
 
+  /* 中间：调整了字体大小和上下、左右间距 */
   .panel-middle { display: flex; flex-direction: row; gap: 6vw; flex: 1.5; justify-content: center; }
-  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
-  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 1.8vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
-  .data-icon { font-size: 2.2vh; }
-  .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.6vh; font-weight: bold; color: #000; }
+  .data-group { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; }
+  .data-item { display: flex; align-items: center; gap: 0.8vw; font-size: 2.4vh; color: rgba(255,255,255,0.9); white-space: nowrap; }
+  .data-icon { font-size: 2.8vh; }
+  .aqi-pill { padding: 0.4vh 1vw; border-radius: 20px; font-size: 2vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  .panel-right { display: flex; flex-direction: row; gap: 5vw; flex: 1; justify-content: flex-end; }
-  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
-  .trend-row { display: flex; align-items: center; gap: 1vw; font-size: 2vh; min-width: 110px; }
-  .trend-day { color: rgba(255,255,255,0.7); font-size: 1.8vh; width: 3.5em; }
-  .trend-icon { font-size: 2.5vh; width: 1.5em; text-align: center; }
-  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 1.8vh; }
+  /* 右侧：扩大了最小宽度和上下间距，防止挤压 */
+  .panel-right { display: flex; flex-direction: row; gap: 4vw; flex: 1; justify-content: flex-end; }
+  .trend-group { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; }
+  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2.4vh; min-width: 150px; }
+  .trend-day { color: rgba(255,255,255,0.7); font-size: 2.2vh; width: 3.5em; }
+  .trend-icon { font-size: 3.2vh; width: 1.5em; text-align: center; }
+  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2.4vh; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
+  /* ================= 5. 响应式排版 (专为横屏 iPad 放大) ================= */
   @media (orientation: portrait) {
     .time { font-size: 20vw; } 
-    .dashboard { flex-direction: column; gap: 3vh; justify-content: center; }
+    .dashboard { flex-direction: column; gap: 4vh; justify-content: center; }
     .panel-left, .panel-middle, .panel-right { width: 100%; justify-content: space-evenly; gap: 0; }
     .panel-left { justify-content: center; }
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 8vh; }
+    .panel-middle { gap: 10vw; }
+    .temp-hilo { font-size: 2.2vh; gap: 1.5vh; }
   }
+
   @media (orientation: landscape) and (min-width: 900px) {
     .time { font-size: 42vh; } 
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
-    .weather-desc { font-size: 2.2vh; }
-    .temp-hilo { font-size: 2.5vh; gap: 1.5vh; }
-    .data-item { font-size: 2.2vh; }
-    .data-icon { font-size: 2.6vh; }
-    .data-group { gap: 2vh; }
-    .trend-row { font-size: 2.2vh; }
-    .trend-day { font-size: 2.2vh; }
-    .trend-icon { font-size: 3vh; }
-    .trend-temp { font-size: 2.2vh; }
-    .trend-group { gap: 2vh; }
+    .weather-desc { font-size: 2.4vh; }
+    
+    /* 大屏下放大左侧温差间距 */
+    .temp-hilo { font-size: 3vh; gap: 3vh; }
+    
+    /* 大屏下放大中间数据 */
+    .data-item { font-size: 3vh; gap: 1vw; }
+    .data-icon { font-size: 3.5vh; }
+    .data-group { gap: 3vh; }
+    .aqi-pill { font-size: 2.4vh; padding: 0.5vh 1.2vw; }
+    
+    /* 大屏下放大右侧趋势 */
+    .trend-row { font-size: 3vh; min-width: 180px; }
+    .trend-day { font-size: 2.8vh; }
+    .trend-icon { font-size: 4vh; }
+    .trend-temp { font-size: 3vh; }
+    .trend-group { gap: 3vh; }
   }
 </style>
 </head>
@@ -189,6 +206,7 @@
     </div>
 
     <div class="dashboard">
+      <!-- 左侧 -->
       <div class="panel-left">
         <div class="weather-icon-container">
           <div class="wx-icon-box" id="w-icon-box">
@@ -202,11 +220,12 @@
         </div>
         <div class="temp-main" id="w-temp">--°</div>
         <div class="temp-hilo">
-          <span class="hl-hi">↑ 最高 --°</span>
-          <span class="hl-lo">↓ 最低 --°</span>
+          <span class="hl-hi" id="w-hi">↑ 最高 --°</span>
+          <span class="hl-lo" id="w-lo">↓ 最低 --°</span>
         </div>
       </div>
 
+      <!-- 中间 -->
       <div class="panel-middle">
         <div class="data-group">
           <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
@@ -218,6 +237,7 @@
         </div>
       </div>
 
+      <!-- 右侧 -->
       <div class="panel-right">
         <div class="trend-group">
           <div class="trend-row">
@@ -490,14 +510,14 @@
     return parts[1] + "/" + parts[2];
   }
 
-  // ================= 纯和风天气请求（URL传Key彻底解决跨域） =================
+  // ================= 和风天气请求 =================
   function fetchQWeather() {
     if (fetchTimer) clearTimeout(fetchTimer);
     
     var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
     var timestamp = new Date().getTime(); 
     
-    // 1. 获取实时天气（把 Key 写在 URL 中，绕开 Header 跨域检查）
+    // 1. 实时天气
     var urlNow = 'https://' + QW_HOST + '/v7/weather/now?location=' + loc + '&key=' + QW_KEY + '&t=' + timestamp;
     var xhrNow = new XMLHttpRequest();
     xhrNow.open('GET', urlNow, true);
@@ -522,7 +542,6 @@
             }
           } catch(e) { document.getElementById('w-desc').textContent = "解析错误"; }
         } else if (xhrNow.status === 0) {
-          // Safari 拦截或网络断开，5秒后重试
           document.getElementById('w-desc').innerHTML = '<span style="color:#ff9e9e">网络被拦截,重试中...</span>';
           fetchTimer = setTimeout(fetchQWeather, 5000);
         } else {
@@ -536,7 +555,7 @@
     };
     xhrNow.send();
 
-    // 2. 获取 7 天预报
+    // 2. 7 天预报
     var url7d = 'https://' + QW_HOST + '/v7/weather/7d?location=' + loc + '&key=' + QW_KEY + '&t=' + timestamp;
     var xhr7d = new XMLHttpRequest();
     xhr7d.open('GET', url7d, true);
@@ -547,8 +566,8 @@
           if (data.code === "200") {
             var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
             
-            document.querySelector('.hl-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
-            document.querySelector('.hl-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
+            document.getElementById('w-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
+            document.getElementById('w-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
 
             document.getElementById('t1-date').textContent = formatDate(d1.fxDate);
             document.getElementById('t1-icon').textContent = getWmoIconEmoji(qwToWmo(d1.iconDay));
@@ -582,7 +601,7 @@
     };
     xhr7d.send();
 
-    // 3. 获取空气质量
+    // 3. 空气质量
     var urlAqi = 'https://' + QW_HOST + '/airquality/v1/current/' + LAT.toFixed(2) + '/' + LON.toFixed(2) + '?lang=zh-Hans&key=' + QW_KEY + '&t=' + timestamp;
     var xhrAqi = new XMLHttpRequest();
     xhrAqi.open('GET', urlAqi, true);
@@ -612,7 +631,6 @@
     xhrAqi.send();
   }
 
-  // 启动
   setTimeout(function(){
     fetchQWeather();
     setInterval(fetchQWeather, 1800000); 
