@@ -90,14 +90,14 @@
   .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 底部信息面板 (重新优化比例) ================= */
+  /* ================= 4. 底部信息面板 (重新分配比例解决拥挤) ================= */
   .dashboard { 
     display: flex; justify-content: space-between; align-items: center; 
     width: 100%; max-width: 1600px; padding: 0 1vw 2vh 1vw; gap: 2vw; 
   }
   
-  /* 左侧：占比 35% */
-  .panel-left { display: flex; align-items: center; gap: 2vw; flex: 3.5; justify-content: flex-start; }
+  /* 左侧：占 30% */
+  .panel-left { display: flex; align-items: center; gap: 2vw; flex: 3; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -132,28 +132,32 @@
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; z-index: 2; }
   .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
   
-  /* 保证最高最低温有充足的行间距 */
   .temp-hilo { display: flex; flex-direction: column; gap: 1.5vh; font-size: 2.4vh; margin-left: 1.5vw; }
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
-  /* 中间：占比 35%，适度拉开距离 */
-  .panel-middle { display: flex; flex-direction: row; gap: 4vw; flex: 3.5; justify-content: center; }
-  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
-  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 2.2vh; color: rgba(255,255,255,0.9); }
-  .data-icon { font-size: 2.4vh; }
-  .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.8vh; font-weight: bold; color: #000; }
+  /* 中间：占 40%，彻底拉开间距 */
+  .panel-middle { display: flex; flex-direction: row; gap: 8vw; flex: 4; justify-content: center; }
+  .data-group { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; }
+  .data-item { display: flex; align-items: center; gap: 1vw; font-size: 2.4vh; color: rgba(255,255,255,0.9); }
+  .data-icon { font-size: 2.8vh; }
+  .aqi-pill { padding: 0.2vh 0.8vw; border-radius: 20px; font-size: 2vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧：占比 30%，只放两天，非常宽敞 */
-  .panel-right { display: flex; flex-direction: column; gap: 2vh; flex: 3; align-items: flex-end; }
-  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; }
-  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2.4vh; min-width: 130px; }
-  .trend-day { color: rgba(255,255,255,0.7); font-size: 2.2vh; width: 3.5em; }
-  .trend-icon { font-size: 3vh; width: 1.5em; text-align: center; }
-  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2.4vh; }
+  /* 右侧：占 30%，使用 Grid 强制对齐 */
+  .panel-right { display: flex; flex-direction: column; gap: 2.5vh; flex: 3; align-items: flex-end; }
+  .trend-row { 
+    display: grid; 
+    grid-template-columns: 3.5em 2em 5.5em; /* 日期、图标、温度 三段定宽 */
+    align-items: center; 
+    font-size: 2.4vh; 
+    gap: 1vw;
+  }
+  .trend-day { color: rgba(255,255,255,0.7); font-size: 2.2vh; text-align: left; }
+  .trend-icon { font-size: 3vh; text-align: center; }
+  .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2.4vh; text-align: right; }
   .trend-temp .t-hi { color: #ff9e9e; }
   .trend-temp .t-lo { color: #9ed2ff; }
 
@@ -167,6 +171,7 @@
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 9vh; }
     .temp-hilo { font-size: 2vh; gap: 1vh;}
+    .data-item { font-size: 2vh; gap: 2vw;}
   }
 
   /* iPad 横屏及大屏电脑 */
@@ -176,21 +181,17 @@
     .temp-main { font-size: 14vh; }
     .weather-desc { font-size: 2.2vh; }
     
-    /* 大屏放大 */
     .temp-hilo { font-size: 3vh; gap: 2.5vh; margin-left: 2vw; }
     
-    .data-item { font-size: 2.8vh; gap: 0.8vw; }
-    .data-icon { font-size: 3.2vh; }
-    .data-group { gap: 2vh; }
-    .aqi-pill { font-size: 2.2vh; padding: 0.3vh 1vw; }
+    .data-item { font-size: 3vh; gap: 1vw; }
+    .data-icon { font-size: 3.5vh; }
+    .data-group { gap: 3vh; }
+    .aqi-pill { font-size: 2.4vh; padding: 0.4vh 1vw; }
     
-    /* 右侧两天加大间距 */
-    .panel-right { gap: 3vh; }
-    .trend-row { font-size: 3vh; min-width: 180px; }
+    .trend-row { grid-template-columns: 4em 2.5em 7em; font-size: 3vh; gap: 1.5vw;}
     .trend-day { font-size: 2.8vh; }
     .trend-icon { font-size: 3.8vh; }
     .trend-temp { font-size: 3vh; }
-    .trend-group { gap: 2.5vh; }
   }
 </style>
 </head>
@@ -240,7 +241,7 @@
         </div>
       </div>
 
-      <!-- 中间 -->
+      <!-- 中间 (拉开间距) -->
       <div class="panel-middle">
         <div class="data-group">
           <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
@@ -252,19 +253,17 @@
         </div>
       </div>
 
-      <!-- 右侧：只显示明后两天 -->
+      <!-- 右侧 (Grid 对齐) -->
       <div class="panel-right">
-        <div class="trend-group">
-          <div class="trend-row">
-            <span class="trend-day" id="t1-date">明天</span>
-            <span class="trend-icon" id="t1-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
-          </div>
-          <div class="trend-row">
-            <span class="trend-day" id="t2-date">后天</span>
-            <span class="trend-icon" id="t2-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
-          </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t1-date">明天</span>
+          <span class="trend-icon" id="t1-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t1-hi">--°</span> / <span class="t-lo" id="t1-lo">--°</span></span>
+        </div>
+        <div class="trend-row">
+          <span class="trend-day" id="t2-date">后天</span>
+          <span class="trend-icon" id="t2-icon">☁️</span>
+          <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
         </div>
       </div>
     </div>
@@ -343,7 +342,7 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // 日夜切换
+  // 日夜切换与特效
   function createStars() {
     var container = document.getElementById('stars');
     if(container.innerHTML !== '') return;
@@ -482,7 +481,7 @@
   }
 
   function setWeatherEffect(wmoCode, temp) {
-    if (wmoCode === lastWmo && isNight === lastIsNight) return; 
+    if (wmoCode === lastWmo && isNight === lastIsNight && document.getElementById('sky-bg').className !== '') return; 
     lastWmo = wmoCode;
     lastIsNight = isNight;
 
@@ -580,7 +579,6 @@
             document.getElementById('w-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
             document.getElementById('w-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
 
-            // 只渲染明后两天
             document.getElementById('t1-date').textContent = formatDate(d1.fxDate);
             document.getElementById('t1-icon').textContent = getWmoIconEmoji(qwToWmo(d1.iconDay));
             document.getElementById('t1-hi').textContent = d1.tempMax + '°';
@@ -591,12 +589,19 @@
             document.getElementById('t2-hi').textContent = d2.tempMax + '°';
             document.getElementById('t2-lo').textContent = d2.tempMin + '°';
 
+            // 关键修复：在这里计算出是否为夜晚后，强制重绘天空
             var nowTime = new Date();
             var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
             var srMins = parseInt(d0.sunrise.substring(11, 13)) * 60 + parseInt(d0.sunrise.substring(14, 16));
             var ssMins = parseInt(d0.sunset.substring(11, 13)) * 60 + parseInt(d0.sunset.substring(14, 16));
-            isNight = (nowMins < srMins || nowMins > ssMins);
-            if (FORCE_NIGHT) isNight = true;
+            var newIsNight = (nowMins < srMins || nowMins > ssMins);
+            if (FORCE_NIGHT) newIsNight = true;
+            
+            if (newIsNight !== isNight) {
+              isNight = newIsNight;
+              updateSky(lastWmo); // 重新渲染天空
+              lastIsNight = isNight; // 更新记录状态
+            }
           }
         } catch(e) {}
       }
