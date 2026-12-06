@@ -18,7 +18,7 @@
     background-color: #000;
   }
 
-  /* 核心防挤压：禁止任何文字折行 */
+  /* 强制任何文字都不换行 */
   .date, .lunar, .weather-desc, .temp-main, .temp-hilo span, .data-item, .trend-row {
     white-space: nowrap !important;
   }
@@ -70,7 +70,7 @@
   .ripple { position: absolute; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; transform: translate(-50%, -50%) scale(0); animation: ripple-anim 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
   @keyframes ripple-anim { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
 
-  /* ================= 3. 主内容层 (防烧屏回归) ================= */
+  /* ================= 3. 主内容层 ================= */
   .layout { 
     position: relative; z-index: 10; 
     display: flex; flex-direction: column; justify-content: space-between; align-items: center; 
@@ -90,14 +90,14 @@
   .time .colon { color: rgba(255, 255, 255, 0.6); font-weight: 300; margin: 0 1.5vw; animation: blink 1s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-  /* ================= 4. 底部信息面板 (回归你认可的 Flex 布局) ================= */
+  /* ================= 4. 底部信息面板 (重新优化比例) ================= */
   .dashboard { 
     display: flex; justify-content: space-between; align-items: center; 
     width: 100%; max-width: 1600px; padding: 0 1vw 2vh 1vw; gap: 2vw; 
   }
   
-  /* 左侧：防挤压 */
-  .panel-left { display: flex; align-items: center; gap: 2vw; flex-shrink: 0; }
+  /* 左侧：占比 35% */
+  .panel-left { display: flex; align-items: center; gap: 2vw; flex: 3.5; justify-content: flex-start; }
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 12vh; height: 12vh; justify-content: center; }
   
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
@@ -132,25 +132,25 @@
   .weather-desc { font-size: 1.8vh; color: rgba(255, 255, 255, 0.9); margin-top: 1vh; z-index: 2; }
   .temp-main { font-size: 10vh; font-weight: 500; line-height: 1; }
   
-  /* 【修复重叠】：强制最高最低温分行，拉开间距 */
+  /* 保证最高最低温有充足的行间距 */
   .temp-hilo { display: flex; flex-direction: column; gap: 1.5vh; font-size: 2.4vh; margin-left: 1.5vw; }
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
-  /* 中间：加大间距与字体，防止挤在一起 */
-  .panel-middle { display: flex; flex-direction: row; gap: 5vw; flex-grow: 1; justify-content: center; flex-shrink: 0; }
-  .data-group { display: flex; flex-direction: column; gap: 2vh; justify-content: center; }
-  .data-item { display: flex; align-items: center; gap: 0.6vw; font-size: 2.4vh; color: rgba(255,255,255,0.9); }
-  .data-icon { font-size: 2.6vh; }
-  .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 2vh; font-weight: bold; color: #000; }
+  /* 中间：占比 35%，适度拉开距离 */
+  .panel-middle { display: flex; flex-direction: row; gap: 4vw; flex: 3.5; justify-content: center; }
+  .data-group { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
+  .data-item { display: flex; align-items: center; gap: 0.5vw; font-size: 2.2vh; color: rgba(255,255,255,0.9); }
+  .data-icon { font-size: 2.4vh; }
+  .aqi-pill { padding: 0.2vh 0.6vw; border-radius: 20px; font-size: 1.8vh; font-weight: bold; color: #000; }
   .aqi-1 { background: #00e400; } .aqi-2 { background: #ffff00; } 
   .aqi-3 { background: #ff7e00; color: #fff; } .aqi-4 { background: #ff0000; color: #fff; }
   .aqi-5 { background: #99004c; color: #fff; } .aqi-6 { background: #7e0023; color: #fff; }
 
-  /* 右侧：加大最小宽度，防止挤压 */
-  .panel-right { display: flex; flex-direction: row; gap: 3vw; flex-shrink: 0; justify-content: flex-end; }
-  .trend-group { display: flex; flex-direction: column; gap: 2vh; justify-content: center; }
-  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5vw; font-size: 2.4vh; min-width: 135px; }
+  /* 右侧：占比 30%，只放两天，非常宽敞 */
+  .panel-right { display: flex; flex-direction: column; gap: 2vh; flex: 3; align-items: flex-end; }
+  .trend-group { display: flex; flex-direction: column; gap: 1.5vh; }
+  .trend-row { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2.4vh; min-width: 130px; }
   .trend-day { color: rgba(255,255,255,0.7); font-size: 2.2vh; width: 3.5em; }
   .trend-icon { font-size: 3vh; width: 1.5em; text-align: center; }
   .trend-temp { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; font-size: 2.4vh; }
@@ -163,34 +163,34 @@
     .dashboard { flex-direction: column; gap: 3vh; justify-content: center; padding-bottom: 4vh; }
     .panel-left { width: 100%; flex: none; justify-content: center; }
     .panel-middle { width: 100%; flex: none; justify-content: space-evenly; gap: 0; }
-    .panel-right { width: 100%; flex: none; justify-content: space-evenly; gap: 0; }
+    .panel-right { width: 100%; flex: none; align-items: center; margin-top: 2vh;}
     .weather-icon-container { width: 10vh; height: 10vh; }
     .temp-main { font-size: 9vh; }
     .temp-hilo { font-size: 2vh; gap: 1vh;}
   }
 
-  /* iPad 横屏及大屏电脑 (强制不挤压) */
+  /* iPad 横屏及大屏电脑 */
   @media (min-width: 769px) {
     .time { font-size: 42vh; } 
     .weather-icon-container { width: 15vh; height: 15vh; }
     .temp-main { font-size: 14vh; }
     .weather-desc { font-size: 2.2vh; }
     
-    /* 【针对你截图里的重叠，这里特意放大】 */
-    .temp-hilo { font-size: 3vh; gap: 3vh; margin-left: 2vw; }
+    /* 大屏放大 */
+    .temp-hilo { font-size: 3vh; gap: 2.5vh; margin-left: 2vw; }
     
-    /* 【中间放大】 */
-    .data-item { font-size: 3vh; gap: 0.8vw; }
-    .data-icon { font-size: 3.5vh; }
-    .data-group { gap: 3vh; }
-    .aqi-pill { font-size: 2.4vh; padding: 0.4vh 1vw; }
+    .data-item { font-size: 2.8vh; gap: 0.8vw; }
+    .data-icon { font-size: 3.2vh; }
+    .data-group { gap: 2vh; }
+    .aqi-pill { font-size: 2.2vh; padding: 0.3vh 1vw; }
     
-    /* 【右侧放大】 */
-    .trend-row { font-size: 3vh; min-width: 170px; }
+    /* 右侧两天加大间距 */
+    .panel-right { gap: 3vh; }
+    .trend-row { font-size: 3vh; min-width: 180px; }
     .trend-day { font-size: 2.8vh; }
     .trend-icon { font-size: 3.8vh; }
     .trend-temp { font-size: 3vh; }
-    .trend-group { gap: 3vh; }
+    .trend-group { gap: 2.5vh; }
   }
 </style>
 </head>
@@ -240,7 +240,7 @@
         </div>
       </div>
 
-      <!-- 中间：保持上一版的 Flex 分行结构 -->
+      <!-- 中间 -->
       <div class="panel-middle">
         <div class="data-group">
           <div class="data-item"><span class="data-icon">🍃</span><span>空气:</span><span id="w-aqi" class="aqi-pill aqi-2">--</span></div>
@@ -252,7 +252,7 @@
         </div>
       </div>
 
-      <!-- 右侧：保持上一版的 4 天，两列结构 -->
+      <!-- 右侧：只显示明后两天 -->
       <div class="panel-right">
         <div class="trend-group">
           <div class="trend-row">
@@ -264,18 +264,6 @@
             <span class="trend-day" id="t2-date">后天</span>
             <span class="trend-icon" id="t2-icon">☁️</span>
             <span class="trend-temp"><span class="t-hi" id="t2-hi">--°</span> / <span class="t-lo" id="t2-lo">--°</span></span>
-          </div>
-        </div>
-        <div class="trend-group">
-          <div class="trend-row">
-            <span class="trend-day" id="t3-date">--</span>
-            <span class="trend-icon" id="t3-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t3-hi">--°</span> / <span class="t-lo" id="t3-lo">--°</span></span>
-          </div>
-          <div class="trend-row">
-            <span class="trend-day" id="t4-date">--</span>
-            <span class="trend-icon" id="t4-icon">☁️</span>
-            <span class="trend-temp"><span class="t-hi" id="t4-hi">--°</span> / <span class="t-lo" id="t4-lo">--°</span></span>
           </div>
         </div>
       </div>
@@ -294,7 +282,7 @@
   var lastIsNight = null;
   var fetchTimer = null;
 
-  // 防烧屏回归
+  // 防烧屏
   setInterval(function() {
     var layout = document.getElementById('main-layout');
     var x = (Math.random() - 0.5) * 4;
@@ -355,7 +343,7 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // 日夜切换回归
+  // 日夜切换
   function createStars() {
     var container = document.getElementById('stars');
     if(container.innerHTML !== '') return;
@@ -587,11 +575,12 @@
         try {
           var data = JSON.parse(xhr7d.responseText);
           if (data.code === "200") {
-            var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2], d3 = data.daily[3], d4 = data.daily[4];
+            var d0 = data.daily[0], d1 = data.daily[1], d2 = data.daily[2];
             
             document.getElementById('w-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
             document.getElementById('w-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
 
+            // 只渲染明后两天
             document.getElementById('t1-date').textContent = formatDate(d1.fxDate);
             document.getElementById('t1-icon').textContent = getWmoIconEmoji(qwToWmo(d1.iconDay));
             document.getElementById('t1-hi').textContent = d1.tempMax + '°';
@@ -601,16 +590,6 @@
             document.getElementById('t2-icon').textContent = getWmoIconEmoji(qwToWmo(d2.iconDay));
             document.getElementById('t2-hi').textContent = d2.tempMax + '°';
             document.getElementById('t2-lo').textContent = d2.tempMin + '°';
-
-            document.getElementById('t3-date').textContent = formatDate(d3.fxDate);
-            document.getElementById('t3-icon').textContent = getWmoIconEmoji(qwToWmo(d3.iconDay));
-            document.getElementById('t3-hi').textContent = d3.tempMax + '°';
-            document.getElementById('t3-lo').textContent = d3.tempMin + '°';
-
-            document.getElementById('t4-date').textContent = formatDate(d4.fxDate);
-            document.getElementById('t4-icon').textContent = getWmoIconEmoji(qwToWmo(d4.iconDay));
-            document.getElementById('t4-hi').textContent = d4.tempMax + '°';
-            document.getElementById('t4-lo').textContent = d4.tempMin + '°';
 
             var nowTime = new Date();
             var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
