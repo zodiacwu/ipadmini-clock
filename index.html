@@ -40,7 +40,7 @@
   .sky-night { background: linear-gradient(to bottom, #0a1128, #1c2e4a); }
   .sky-night-cloudy { background: linear-gradient(to bottom, #0d1526, #1c2a3d); }
 
-  /* 【核心修复】改用多重平滑渐变模拟雾气，告别硬切线条 */
+  /* 多重平滑渐变模拟雾气 */
   .sky-fog { 
     background: linear-gradient(to bottom, #8a9ba8, #b8c6d1),
                 radial-gradient(ellipse at top, rgba(255,255,255,0.2) 0%, transparent 70%);
@@ -100,10 +100,10 @@
   .date { font-size: 2.5rem; font-weight: 400; letter-spacing: 0.1em; }
   .lunar { font-size: 1.6rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
+  /* 【核心修复】放弃复杂函数，默认给一个足够大的基准字号 */
   .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; overflow: hidden; }
   .time { 
-    /* 将宽度限制改小到 20vw，保证两边绝对有充足留白，不会贴边 */
-    font-size: min(38vh, 20vw); 
+    font-size: 40vh; /* 默认给横向的大字号，防止 Safari 回退到默认 16px */
     font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap; 
   }
   .time-digit { display: inline-block; text-align: center; }
@@ -179,8 +179,9 @@
   .hl-hi { color: #ff9e9e; display: block; }
   .hl-lo { color: #9ed2ff; display: block; }
 
+  /* 【核心修复】不用 min()/max()，直接用宽高定死 */
   @media (orientation: portrait) {
-    .time { font-size: min(22vh, 22vw); } 
+    .time { font-size: 28vw; } /* 竖屏用 28vw，确保占满宽度 */
     .panel-weather { gap: 5vw; }
     .weather-icon-container { width: 14vh; height: 14vh; }
     .temp-main { font-size: 12vh; }
@@ -196,6 +197,7 @@
   }
 
   @media (orientation: landscape) {
+    .time { font-size: 40vh; } /* 横屏用 40vh */
     .weather-icon-container { width: 18vh; height: 18vh; }
     .temp-main { font-size: 18vh; }
     .weather-desc { font-size: 2.8vh; }
@@ -214,7 +216,6 @@
       </svg>
     </div>
     <div id="stars"></div>
-    <!-- 删除了产生切割线的 fog-layer -->
     <div id="clouds-container"></div>
   </div>
   <div id="weather-bg"></div>
