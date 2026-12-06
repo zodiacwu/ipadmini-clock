@@ -54,7 +54,6 @@
     justify-content: center;
   }
   .time {
-    /* 兼容旧版 Safari 的写法，保证横屏下字体最大且不超出 */
     font-size: 22vw; 
     font-weight: 700;
     line-height: 1;
@@ -162,18 +161,9 @@
   </div>
 
 <script>
-  // 防止 iPad 出现未捕获的错误卡死时钟
-  window.onerror = function(msg) {
-    var d = document.getElementById('date');
-    if (d && d.innerText === '加载中...') {
-      d.innerText = "错误: 请清理缓存";
-    }
-    return false;
-  };
-
   var weekDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   
-  // --- 农历转换核心算法 ---
+  // ===== 农历核心算法 =====
   var LUNAR_INFO = [
     0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
     0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
@@ -201,7 +191,9 @@
   var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
   var ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
   var MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
-  var D1=['','初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
+  
+  // 修复农历数组，现在能正常显示“廿八”了
+  var D1=['初','十','廿','三'], D2=['','一','二','三','四','五','六','七','八','九','十'];
 
   function lYearDays(y){ var i,sum=348; for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; } return sum+leapDays(y); }
   function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
@@ -210,7 +202,6 @@
   
   function toLunar(date) {
     var i,leap,temp=0;
-    // 使用 UTC 避免 iPad 上的跨时区计算导致 offset 为负数
     var base = Date.UTC(1900, 0, 31);
     var now = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     var offset = Math.floor((now - base) / 86400000);
@@ -233,6 +224,7 @@
     }
     return {y:lY,m:i,d:offset+1};
   }
+  
   function dayStr(d){
     if(d===10){ return '初十'; }
     if(d===20){ return '二十'; }
@@ -241,7 +233,7 @@
   }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
-  // --- 时钟更新 ---
+  // ===== 时钟更新 =====
   function updateClock() {
     var now = new Date();
     
@@ -257,10 +249,10 @@
       var l = toLunar(now);
       document.getElementById('lunar').textContent = yearStr(l.y) + " " + MONS[l.m-1] + "月" + dayStr(l.d);
     } catch(e) {
-      document.getElementById('lunar').textContent = "农历获取失败";
+      document.getElementById('lunar').textContent = "农历计算失败";
     }
 
-    // 时间 (采用兼容老 Safari 的写法，不用 padStart)
+    // 时间
     var hours = now.getHours();
     var minutes = now.getMinutes();
     if (hours < 10) hours = '0' + hours;
@@ -272,8 +264,8 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  // ================= 2. 天气获取逻辑 =================
-  var LAT = 31.0322;
+  // ================= 2. 天气获取逻辑 (兼容性极强版本) =================
+  var LAT = 31.0322; // 上海松江区，可自行替换
   var LON = 121.2238;
 
   function getWeatherInfo(code) {
@@ -293,29 +285,45 @@
   function fetchWeather() {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto';
     
-    fetch(url)
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
-        var currentTemp = Math.round(data.current.temperature_2m);
-        var currentCode = data.current.weather_code;
-        var weatherInfo = getWeatherInfo(currentCode);
-        var maxTemp = Math.round(data.daily.temperature_2m_max[0]);
-        var minTemp = Math.round(data.daily.temperature_2m_min[0]);
+    // 使用 XMLHttpRequest，兼容所有老版本 iPad 的 Safari
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 10000; // 10秒超时，防止无限等待
+    
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            var currentTemp = Math.round(data.current.temperature_2m);
+            var currentCode = data.current.weather_code;
+            var weatherInfo = getWeatherInfo(currentCode);
+            var maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+            var minTemp = Math.round(data.daily.temperature_2m_min[0]);
 
-        document.getElementById('w-icon').textContent = weatherInfo.icon;
-        document.getElementById('w-temp').textContent = currentTemp + '°';
-        document.getElementById('w-desc').textContent = weatherInfo.desc;
-        document.querySelector('.hl-hi').textContent = '↑ 最高 ' + maxTemp + '°';
-        document.querySelector('.hl-lo').textContent = '↓ 最低 ' + minTemp + '°';
-      })
-      .catch(function(error) {
-        console.error("天气获取失败:", error);
-        document.getElementById('w-desc').textContent = "网络或跨域失败";
-      });
+            document.getElementById('w-icon').textContent = weatherInfo.icon;
+            document.getElementById('w-temp').textContent = currentTemp + '°';
+            document.getElementById('w-desc').textContent = weatherInfo.desc;
+            document.querySelector('.hl-hi').textContent = '↑ 最高 ' + maxTemp + '°';
+            document.querySelector('.hl-lo').textContent = '↓ 最低 ' + minTemp + '°';
+          } catch(e) {
+            document.getElementById('w-desc').textContent = "天气数据解析失败";
+          }
+        } else {
+          document.getElementById('w-desc').textContent = "网络请求失败 (" + xhr.status + ")";
+        }
+      }
+    };
+    
+    xhr.ontimeout = function() {
+      document.getElementById('w-desc').textContent = "网络超时，请刷新页面";
+    };
+    
+    xhr.send();
   }
 
   fetchWeather();
-  setInterval(fetchWeather, 1800000); // 30分钟刷新
+  setInterval(fetchWeather, 1800000); // 30分钟刷新一次
 </script>
 </body>
 </html>
