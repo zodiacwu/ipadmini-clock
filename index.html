@@ -52,14 +52,12 @@
     100% { transform: scale(1.05); box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.6); }
   }
 
-  /* 月亮容器：干净的容器，不带任何导致老设备出 Bug 的 CSS 滤镜 */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
     opacity: 0; transition: opacity 1.5s ease; z-index: 2;
   }
   .moon-svg { width: 100%; height: 100%; overflow: visible; }
   
-  /* 月亮主体：使用极微弱的描边和填充 */
   #moon-shape { 
     fill: #fffde7; 
     stroke: rgba(255, 253, 231, 0.6); 
@@ -113,9 +111,8 @@
 
   .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; overflow: hidden; }
   
-  /* ⚠️ 想要调整时间数字大小，请修改这里的 font-size */
   .time { 
-    font-size: 44vh; /* 比如改成 36vh 会变小，44vh 会变大 */
+    font-size: 44vh; 
     font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap; 
   }
   
@@ -209,17 +206,16 @@
   .icon-thunder .i-lightning { display: block !important; }
   .icon-fog .i-fog-lines { display: flex !important; }
 
-  /* ⚠️ 想要调整图标下方文字的位置，请修改这里的 margin-top */
   .weather-desc { 
     font-size: 2.4vh; 
     color: rgba(255, 255, 255, 0.9); 
     z-index: 2; 
-    margin-top: 1vh;  /* 数字越大，文字离图标越远；改成负数会靠近 */
+    margin-top: 1vh; 
     text-align: center;  
-   position: absolute; 
-  bottom: -4vh; /* 距离图标底部的距离，自己微调数值 */
-  left: 50%;
-  transform: translateX(-50%);
+    position: absolute; 
+    bottom: -4vh; 
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .temp-main { font-size: 16vh; font-weight: 500; line-height: 1; }
@@ -264,7 +260,6 @@
     <div id="sun"></div>
     
     <div id="moon-container">
-      <!-- 【优化月亮】加入原生的发光滤镜，避免 CSS 滤镜在老机器上出方块 -->
       <svg class="moon-svg" viewBox="0 0 100 100">
         <defs>
           <filter id="moon-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -335,9 +330,6 @@
 <script>
   var FORCE_NIGHT = false;   
   var TEST_WEATHER = null;   
-
-  var QW_HOST = 'nh2k5rpmta.re.qweatherapi.com'; 
-  var QW_KEY  = '8709550fa84b4c07bbe107387bf8ea80'; 
   
   var LAT = 31.0322; var LON = 121.2238;
   var lastWmo = -99;
@@ -383,7 +375,6 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
-  // 修复 SVG 月相，最小半径放宽到 12，配合 SVG 原生滤镜发光，质感大幅提升
   function updateMoonShape(d) {
     var pathEl = document.getElementById('moon-shape');
     if (d === 1) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 0 1 50 100 A 45 50 0 0 1 50 0'); return; } 
@@ -476,24 +467,6 @@
       }
       container.appendChild(cloudDiv);
     }
-  }
-
-  function qwToWmo(qwCode) {
-    var c = parseInt(qwCode);
-    if (c === 100 || c === 150) return 0;
-    if (c >= 101 && c <= 103) return 2;
-    if (c === 104) return 3;
-    if (c >= 300 && c <= 304) return 95;
-    if (c >= 305 && c <= 312) return 63;
-    if (c === 313) return 56;
-    if (c >= 314 && c <= 318) return 65;
-    if (c >= 350 && c <= 351) return 80;
-    if (c >= 400 && c <= 407) return 71;
-    if (c >= 408 && c <= 410) return 85;
-    if (c === 500 || c === 501 || c === 509 || c === 510 || c === 514 || c === 515) return 45;
-    if (c === 502 || c === 511 || c === 512 || c === 513) return 45;
-    if (c === 503 || c === 504) return 95;
-    return 3; 
   }
 
   function updateSky(wmoCode) {
@@ -608,99 +581,94 @@
     else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { createRain({ count: 30, width: 1.2, height: 20, speed: 1.2, opacity: 0.6 }); }
   }
 
+  // 【核心修改区】完全替换为 Open-Meteo 接口
   function fetchQWeather() {
     if (fetchTimer) clearTimeout(fetchTimer);
     
-    var loc = LON.toFixed(2) + ',' + LAT.toFixed(2);
-    var timestamp = new Date().getTime(); 
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + 
+              '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' + 
+              '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&t=' + new Date().getTime();
     
-    var urlNow = 'https://' + QW_HOST + '/v7/weather/now?location=' + loc + '&key=' + QW_KEY + '&t=' + timestamp;
-    var xhrNow = new XMLHttpRequest();
-    xhrNow.open('GET', urlNow, true);
-    xhrNow.timeout = 8000;
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 8000;
     
-    xhrNow.onreadystatechange = function() {
-      if (xhrNow.readyState === 4) {
-        if (xhrNow.status === 200) {
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
           try {
-            var data = JSON.parse(xhrNow.responseText);
-            if (data.code === "200") {
-              var now = data.now;
-              var wmo = qwToWmo(now.icon);
-              document.getElementById('w-temp').textContent = now.temp + '°';
-              
-              if(TEST_WEATHER !== null) {
-                 var testTexts = { 0:'晴朗', 2:'多云', 61:'小雨', 71:'下雪', 45:'大雾', 95:'雷阵雨' };
-                 document.getElementById('w-desc').textContent = testTexts[TEST_WEATHER] || "未知";
-              } else {
-                 document.getElementById('w-desc').textContent = now.text;
-              }
-              
-              setWeatherEffect(wmo, parseInt(now.temp));
+            var data = JSON.parse(xhr.responseText);
+            var current = data.current;
+            var daily = data.daily;
+            
+            // 1. 更新基础天气数据
+            var wmo = current.weather_code;
+            if (TEST_WEATHER !== null) wmo = TEST_WEATHER;
+            
+            document.getElementById('w-temp').textContent = Math.round(current.temperature_2m) + '°';
+            document.getElementById('w-hi').textContent = '↑ 最高 ' + Math.round(daily.temperature_2m_max[0]) + '°';
+            document.getElementById('w-lo').textContent = '↓ 最低 ' + Math.round(daily.temperature_2m_min[0]) + '°';
+            
+            // 天气文字映射（WMO Code）
+            var weatherTexts = {
+              0: '晴朗', 1: '大部晴朗', 2: '多云', 3: '阴天', 
+              45: '雾', 48: '雾凇',
+              51: '小毛毛雨', 53: '毛毛雨', 55: '大毛毛雨', 56: '冻毛毛雨', 57: '冻毛毛雨',
+              61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '冻雨',
+              71: '小雪', 73: '中雪', 75: '大雪', 77: '雪粒',
+              80: '阵雨', 81: '阵雨', 82: '强阵雨', 85: '阵雪', 86: '强阵雪',
+              95: '雷阵雨', 96: '雷阵雨伴冰雹', 99: '强雷阵雨伴冰雹'
+            };
+            
+            if(TEST_WEATHER !== null) {
+               document.getElementById('w-desc').textContent = weatherTexts[TEST_WEATHER] || "未知";
             } else {
-              document.getElementById('w-desc').textContent = "Key错误:" + data.code;
+               document.getElementById('w-desc').textContent = weatherTexts[wmo] || '未知';
             }
-          } catch(e) { document.getElementById('w-desc').textContent = "解析错误"; }
-        } else if (xhrNow.status === 0) {
-          document.getElementById('w-desc').innerHTML = '<span style="color:#ff9e9e">网络被拦截,重试中...</span>';
+            
+            setWeatherEffect(wmo, current.temperature_2m);
+            
+            // 2. 日夜切换逻辑
+            var srStr = daily.sunrise[0]; // 格式: "2026-12-07T06:42"
+            var ssStr = daily.sunset[0];  // 格式: "2026-12-07T16:52"
+            
+            if (srStr && ssStr) {
+              var srH = parseInt(srStr.substring(11, 13));
+              var srM = parseInt(srStr.substring(14, 16));
+              var ssH = parseInt(ssStr.substring(11, 13));
+              var ssM = parseInt(ssStr.substring(14, 16));
+              
+              currentSrMins = srH * 60 + srM;
+              currentSsMins = ssH * 60 + ssM;
+              
+              var nowTime = new Date();
+              var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
+              var newIsNight = (nowMins < currentSrMins || nowMins > currentSsMins);
+              if (FORCE_NIGHT) newIsNight = true;
+              
+              if (newIsNight !== isNight) {
+                isNight = newIsNight;
+                updateSky(lastWmo); 
+                lastIsNight = isNight;
+              }
+            }
+            
+          } catch(e) { 
+             document.getElementById('w-desc').textContent = "解析错误"; 
+          }
+        } else if (xhr.status === 0) {
+          document.getElementById('w-desc').innerHTML = '<span style="color:#ff9e9e">网络拦截,重试中...</span>';
           fetchTimer = setTimeout(fetchQWeather, 8000); 
         } else {
-          document.getElementById('w-desc').textContent = "网络错:" + xhrNow.status;
+          document.getElementById('w-desc').textContent = "网络错:" + xhr.status;
         }
       }
     };
-    xhrNow.ontimeout = function() {
+    xhr.ontimeout = function() {
       document.getElementById('w-desc').textContent = "超时,重试中...";
       fetchTimer = setTimeout(fetchQWeather, 8000);
     };
-    xhrNow.send();
-
-    var url3d = 'https://' + QW_HOST + '/v7/weather/3d?location=' + loc + '&key=' + QW_KEY + '&t=' + timestamp;
-    var xhr3d = new XMLHttpRequest();
-    xhr3d.open('GET', url3d, true);
-    xhr3d.onreadystatechange = function() {
-      if (xhr3d.readyState === 4 && xhr3d.status === 200) {
-        try {
-          var data = JSON.parse(xhr3d.responseText);
-          if (data.code === "200") {
-            var d0 = data.daily[0];
-            
-            document.getElementById('w-hi').textContent = '↑ 最高 ' + d0.tempMax + '°';
-            document.getElementById('w-lo').textContent = '↓ 最低 ' + d0.tempMin + '°';
-
-            var srStr = d0.sunrise;
-            var ssStr = d0.sunset;
-            var srH = 6, srM = 0, ssH = 18, ssM = 0;
-            
-            if (srStr && srStr.indexOf("T") > -1) {
-              var tempSrH = parseInt(srStr.substring(11, 13));
-              var tempSrM = parseInt(srStr.substring(14, 16));
-              if (!isNaN(tempSrH) && !isNaN(tempSrM)) { srH = tempSrH; srM = tempSrM; }
-            }
-            if (ssStr && ssStr.indexOf("T") > -1) {
-              var tempSsH = parseInt(ssStr.substring(11, 13));
-              var tempSsM = parseInt(ssStr.substring(14, 16));
-              if (!isNaN(tempSsH) && !isNaN(tempSsM)) { ssH = tempSsH; ssM = tempSsM; }
-            }
-            
-            currentSrMins = srH * 60 + srM;
-            currentSsMins = ssH * 60 + ssM;
-
-            var nowTime = new Date();
-            var nowMins = nowTime.getHours() * 60 + nowTime.getMinutes();
-            var newIsNight = (nowMins < currentSrMins || nowMins > currentSsMins);
-            if (FORCE_NIGHT) newIsNight = true;
-            
-            if (newIsNight !== isNight) {
-              isNight = newIsNight;
-              updateSky(lastWmo); 
-              lastIsNight = isNight;
-            }
-          }
-        } catch(e) {}
-      }
-    };
-    xhr3d.send();
+    xhr.send();
   }
 
   setTimeout(function(){
