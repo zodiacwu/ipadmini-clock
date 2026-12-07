@@ -52,14 +52,20 @@
     100% { transform: scale(1.05); box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.6); }
   }
 
-  /* 【核心修复】恢复纯正 SVG 月亮，去掉危险的光晕 */
+  /* 月亮容器：干净的容器，不带任何导致老设备出 Bug 的 CSS 滤镜 */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
     opacity: 0; transition: opacity 1.5s ease; z-index: 2;
-    /* 取消一切外发光，防止渲染成变异太阳 */
   }
-  .moon-svg { width: 100%; height: 100%; transform: rotate(-15deg); }
-  #moon-shape { stroke: #fffde7; stroke-width: 2px; stroke-linejoin: round; }
+  .moon-svg { width: 100%; height: 100%; overflow: visible; }
+  
+  /* 月亮主体：使用极微弱的描边和填充 */
+  #moon-shape { 
+    fill: #fffde7; 
+    stroke: rgba(255, 253, 231, 0.6); 
+    stroke-width: 1px; 
+    stroke-linejoin: round;
+  }
 
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
   .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
@@ -106,10 +112,13 @@
   .lunar { font-size: 1.6rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.1em; }
 
   .clock-container { display: flex; align-items: center; justify-content: center; flex-grow: 1; width: 100%; overflow: hidden; }
+  
+  /* ⚠️ 想要调整时间数字大小，请修改这里的 font-size */
   .time { 
-    font-size: 40vh; 
+    font-size: 40vh; /* 比如改成 36vh 会变小，44vh 会变大 */
     font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: flex; align-items: center; white-space: nowrap; 
   }
+  
   .time-digit { display: inline-block; text-align: center; }
   
   .digit-anim { animation: rollUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -144,7 +153,6 @@
   .weather-icon-container { display: flex; flex-direction: column; align-items: center; position: relative; width: 18vh; height: 18vh; justify-content: center; }
   .wx-icon-box { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
   
-  /* 重绘天气图标 */
   .i-cloud { position: absolute; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(220,230,240,0.8)); border-radius: 50px; z-index: 2; }
   .i-cloud::before, .i-cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
   .i-cloud::before { width: 55%; height: 140%; top: -65%; left: 12%; }
@@ -201,7 +209,15 @@
   .icon-thunder .i-lightning { display: block !important; }
   .icon-fog .i-fog-lines { display: flex !important; }
 
-  .weather-desc { font-size: 2.4vh; color: rgba(255, 255, 255, 0.9); z-index: 2; margin-top: 1vh; text-align: center; width: 100%; }
+  /* ⚠️ 想要调整图标下方文字的位置，请修改这里的 margin-top */
+  .weather-desc { 
+    font-size: 2.4vh; 
+    color: rgba(255, 255, 255, 0.9); 
+    z-index: 2; 
+    margin-top: 1vh;  /* 数字越大，文字离图标越远；改成负数会靠近 */
+    text-align: center; 
+    width: 100%; 
+  }
 
   .temp-main { font-size: 16vh; font-weight: 500; line-height: 1; }
 
@@ -245,8 +261,18 @@
     <div id="sun"></div>
     
     <div id="moon-container">
+      <!-- 【优化月亮】加入原生的发光滤镜，避免 CSS 滤镜在老机器上出方块 -->
       <svg class="moon-svg" viewBox="0 0 100 100">
-        <path id="moon-shape" fill="#fffde7" d="" />
+        <defs>
+          <filter id="moon-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path id="moon-shape" filter="url(#moon-glow)" d="" />
       </svg>
     </div>
 
@@ -354,16 +380,15 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
-  // 修复 SVG 月相计算，限制最小厚度，防止老设备吞掉极细线段
+  // 修复 SVG 月相，最小半径放宽到 12，配合 SVG 原生滤镜发光，质感大幅提升
   function updateMoonShape(d) {
     var pathEl = document.getElementById('moon-shape');
-    if (d === 1) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 0 1 50 100 A 49.9 50 0 0 1 50 0'); return; } 
+    if (d === 1) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 0 1 50 100 A 45 50 0 0 1 50 0'); return; } 
     if (d >= 14 && d <= 16) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0'); return; } 
     
     var phase = (d - 1) / 29.53 * 2 * Math.PI;
     var cos = Math.cos(phase);
-    // 限制 rx 最小为 3，防止初一变成纯线被老引擎舍弃
-    var rx = Math.max(50 * Math.abs(cos), 3);
+    var rx = Math.max(50 * Math.abs(cos), 12); 
     var path = "";
     if (d < 15) { 
       if (d < 8) { path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 1 50 0"; }
@@ -479,7 +504,6 @@
 
     var isFoggy = (wmoCode === 45 || wmoCode === 48);
 
-    // 【核心修复】使用 display 绝对互斥，防止太阳和月亮同时出现
     if (isNight) {
       sun.style.display = 'none';
       moon.style.display = 'block';
