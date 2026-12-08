@@ -52,17 +52,14 @@
     100% { transform: scale(1.05); box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.6); }
   }
 
+  /* 【月亮图片渲染】 */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
     opacity: 0; transition: opacity 1.5s ease; z-index: 2;
+    display: flex; justify-content: center; align-items: center;
   }
-  .moon-svg { width: 100%; height: 100%; overflow: visible; }
-  
-  #moon-shape { 
-    fill: #fffde7; 
-    stroke: rgba(255, 253, 231, 0.6); 
-    stroke-width: 1px; 
-    stroke-linejoin: round;
+  #moon-img {
+    width: 100%; height: 100%; object-fit: contain;
   }
 
   #stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease; z-index: 2; }
@@ -155,7 +152,7 @@
   .i-cloud::before { width: 55%; height: 140%; top: -65%; left: 12%; }
   .i-cloud::after { width: 45%; height: 120%; top: -45%; right: 12%; }
   
-  .i-sun, .i-cloud, .i-rain-lines, .i-snow-dots { position: absolute; margin: auto; inset: 0; }
+  .i-sun, .i-cloud, .i-rain-lines, .i-snow-dots, .i-lightning { position: absolute; margin: auto; inset: 0; }
   
   .i-sun { background: #ffd700; border-radius: 50%; z-index: 1; width: 9vh; height: 9vh; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
   .icon-sunny .i-sun { width: 11.7vh; height: 11.7vh; animation: spin-sun 10s linear infinite; }
@@ -178,7 +175,19 @@
   @keyframes fall-snow-icon { 0% { transform: translateY(-10px) scale(0.5) rotate(0deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(20px) scale(1) rotate(180deg); opacity: 0; } }
   
   .icon-thunder .i-cloud { background: linear-gradient(135deg, rgba(100,110,120,0.95), rgba(70,80,90,0.8)); }
-  .i-lightning { position: absolute; bottom: 3vh; left: 7vh; width: 4vh; height: 6vh; background: #f1c40f; clip-path: polygon(50% 0%, 100% 0%, 60% 45%, 100% 45%, 30% 100%, 40% 55%, 0% 55%); z-index: 3; animation: flash-bolt 1.5s infinite; }
+  
+  /* 【闪电修复】使用字符替代，防止方块 */
+  .i-lightning-emoji { 
+    position: absolute; 
+    bottom: 2vh; 
+    left: 7vh; 
+    font-size: 4vh; 
+    line-height: 1;
+    z-index: 3; 
+    color: #f1c40f;
+    text-shadow: 0 0 15px rgba(241, 196, 15, 0.8);
+    animation: flash-bolt 1.5s infinite; 
+  }
   @keyframes flash-bolt { 0%, 75%, 100% { opacity: 0; transform: scale(0.8); } 80%, 85%, 95% { opacity: 1; transform: scale(1.1); } 90% { opacity: 0.2; } }
   
   .icon-fog .i-fog-lines { position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
@@ -203,7 +212,7 @@
   .icon-snow .i-snow-dots { display: flex !important; }
   .icon-thunder .i-cloud { display: block !important; }
   .icon-thunder .i-rain-lines { display: flex !important; }
-  .icon-thunder .i-lightning { display: block !important; }
+  .icon-thunder .i-lightning-emoji { display: block !important; }
   .icon-fog .i-fog-lines { display: flex !important; }
 
   .weather-desc { 
@@ -212,6 +221,10 @@
     z-index: 2; 
     margin-top: 1vh; 
     text-align: center;  
+    position: absolute; 
+    bottom: -4vh; 
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .temp-main { font-size: 16vh; font-weight: 500; line-height: 1; }
@@ -221,8 +234,8 @@
     gap: 2vh;
   }
   .temp-hilo { display: flex; flex-direction: column; gap: 2vh; font-size: 3.5vh; align-items: flex-start; }
-  .hl-hi { color: #ffffff; display: block; }
-  .hl-lo { color: #ffffff; display: block; }
+  .hl-hi { color: #ff9e9e; display: block; }
+  .hl-lo { color: #9ed2ff; display: block; }
 
   @media (orientation: portrait) {
     .time { font-size: 28vw; } 
@@ -238,7 +251,7 @@
     .icon-sunny .i-sun { width: 9.1vh; height: 9.1vh; }
     .icon-cloudy .i-sun { width: 5.6vh; height: 5.6vh; inset: 1.4vh auto auto 1.4vh; }
     .i-rain-lines, .i-snow-dots { width: 8.4vh; height: 3.5vh; }
-    .i-lightning { left: 5.6vh; bottom: 2.1vh; width: 2.8vh; height: 4.2vh; }
+    .i-lightning-emoji { left: 5.6vh; bottom: 1vh; font-size: 3vh; }
   }
 
   @media (orientation: landscape) {
@@ -255,19 +268,9 @@
   <div id="sky-bg">
     <div id="sun"></div>
     
+    <!-- 【修改为图片读取】 -->
     <div id="moon-container">
-      <svg class="moon-svg" viewBox="0 0 100 100">
-        <defs>
-          <filter id="moon-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <path id="moon-shape" filter="url(#moon-glow)" d="" />
-      </svg>
+      <img id="moon-img" src="" alt="月亮">
     </div>
 
     <div id="stars"></div>
@@ -301,7 +304,10 @@
               <div class="i-cloud"></div>
               <div class="i-rain-lines"><i></i><i></i><i></i></div>
               <div class="i-snow-dots"><i></i><i></i><i></i></div>
-              <div class="i-lightning"></div>
+              
+              <!-- 【闪电替换】 -->
+              <div class="i-lightning-emoji">⚡</div>
+
               <div class="i-fog-lines"><span></span><span></span><span></span></div>
             </div>
           </div>
@@ -371,23 +377,33 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
+  // 【月相图片切换】
+   // 【月相图片切换 - 带容错版】
   function updateMoonShape(d) {
-    var pathEl = document.getElementById('moon-shape');
-    if (d === 1) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 0 1 50 100 A 45 50 0 0 1 50 0'); return; } 
-    if (d >= 14 && d <= 16) { pathEl.setAttribute('d', 'M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0'); return; } 
+    var imgEl = document.getElementById('moon-img');
+    if (!imgEl) return;
     
-    var phase = (d - 1) / 29.53 * 2 * Math.PI;
-    var cos = Math.cos(phase);
-    var rx = Math.max(50 * Math.abs(cos), 12); 
-    var path = "";
-    if (d < 15) { 
-      if (d < 8) { path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 1 50 0"; }
-      else { path = "M 50 0 A 50 50 0 0 1 50 100 A " + rx + " 50 0 0 0 50 0"; }
-    } else { 
-      if (d < 23) { path = "M 50 0 A 50 50 0 0 0 50 100 A " + rx + " 50 0 0 0 50 0"; }
-      else { path = "M 50 0 A 50 50 0 0 0 50 100 A " + rx + " 50 0 0 1 50 0"; }
-    }
-    pathEl.setAttribute('d', path);
+    // 每次切换重置状态
+    imgEl.style.display = 'block';
+    imgEl.dataset.retry = '0';
+    
+    // 第一次尝试：1.png
+    imgEl.src = './moon/' + d + '.png';
+    
+    imgEl.onerror = function() {
+      var retryCount = parseInt(this.dataset.retry || '0');
+      if (retryCount === 0) {
+        // 第二次尝试：01.png
+        this.dataset.retry = '1';
+        var padded = d < 10 ? '0' + d : d;
+        this.src = './moon/' + padded + '.png';
+      } else if (retryCount === 1) {
+        // 如果两次都失败，说明真没了，隐藏图片并打日志
+        this.dataset.retry = '2';
+        this.style.display = 'none';
+        console.warn("❌ 找不到月亮图片！请检查 moon 文件夹下的文件名是否为 " + d + ".png 或 " + (d<10?'0'+d:d) + ".png");
+      }
+    };
   }
 
   var oldHour = "", oldMinute = "", oldDay = "";
@@ -478,7 +494,7 @@
 
     if (isNight) {
       sun.style.display = 'none';
-      moon.style.display = 'block';
+      moon.style.display = 'flex'; // 之前是 block，为了居中改为 flex
       moon.style.opacity = isFoggy ? '0.6' : '1';
       
       sky.classList.add(isFoggy ? 'sky-night-fog' : ((wmoCode === 1 || wmoCode === 2) ? 'sky-night-cloudy' : 'sky-night'));
@@ -577,7 +593,6 @@
     else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { createRain({ count: 30, width: 1.2, height: 20, speed: 1.2, opacity: 0.6 }); }
   }
 
-  // 【核心修改区】完全替换为 Open-Meteo 接口
   function fetchQWeather() {
     if (fetchTimer) clearTimeout(fetchTimer);
     
@@ -597,7 +612,6 @@
             var current = data.current;
             var daily = data.daily;
             
-            // 1. 更新基础天气数据
             var wmo = current.weather_code;
             if (TEST_WEATHER !== null) wmo = TEST_WEATHER;
             
@@ -605,7 +619,6 @@
             document.getElementById('w-hi').textContent = '↑ 最高 ' + Math.round(daily.temperature_2m_max[0]) + '°';
             document.getElementById('w-lo').textContent = '↓ 最低 ' + Math.round(daily.temperature_2m_min[0]) + '°';
             
-            // 天气文字映射（WMO Code）
             var weatherTexts = {
               0: '晴朗', 1: '大部晴朗', 2: '多云', 3: '阴天', 
               45: '雾', 48: '雾凇',
@@ -624,9 +637,8 @@
             
             setWeatherEffect(wmo, current.temperature_2m);
             
-            // 2. 日夜切换逻辑
-            var srStr = daily.sunrise[0]; // 格式: "2026-12-07T06:42"
-            var ssStr = daily.sunset[0];  // 格式: "2026-12-07T16:52"
+            var srStr = daily.sunrise[0];
+            var ssStr = daily.sunset[0];
             
             if (srStr && ssStr) {
               var srH = parseInt(srStr.substring(11, 13));
