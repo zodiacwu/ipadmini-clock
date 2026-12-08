@@ -161,13 +161,34 @@
   .icon-overcast .i-cloud { background: linear-gradient(135deg, rgba(180,190,200,0.95), rgba(140,150,160,0.8)); }
   
   .icon-rain .i-cloud, .icon-snow .i-cloud, .icon-thunder .i-cloud { bottom: 6.3vh; }
-  .i-rain-lines, .i-snow-dots { bottom: 0; top: auto; width: 11vh; height: 4vh; display: flex; justify-content: space-around; }
   
-  .i-rain-lines i { width: 3px; height: 15px; background: linear-gradient(to bottom, #7cb3ff, transparent); border-radius: 2px; animation: fall-drop 0.8s linear infinite; }
+  /* ================= 5. 精细化的降雨图标 ================= */
+  .i-rain-lines { bottom: 0; top: auto; width: 11vh; height: 4vh; display: flex; justify-content: space-around; }
+  .i-rain-lines i { background: linear-gradient(to bottom, #7cb3ff, transparent); border-radius: 2px; animation: fall-drop linear infinite; }
+  
   .i-rain-lines i:nth-child(2) { animation-delay: 0.2s; }
   .i-rain-lines i:nth-child(3) { animation-delay: 0.5s; }
+  .i-rain-lines i:nth-child(4) { animation-delay: 0.3s; }
+  .i-rain-lines i:nth-child(5) { animation-delay: 0.7s; }
+
+  /* 1. 小雨 / 毛毛雨：短、细、慢，只显示3条 */
+  .icon-rain-light .i-rain-lines i { width: 2px; height: 8px; animation-duration: 1.5s; }
+  .icon-rain-light .i-rain-lines i:nth-child(n+4) { display: none; }
+
+  /* 2. 中雨 / 阵雨：中等长度、稍微加粗、正常速度，显示4条 */
+  .icon-rain-mid .i-rain-lines i { width: 2.5px; height: 14px; animation-duration: 0.8s; }
+  .icon-rain-mid .i-rain-lines i:nth-child(5) { display: none; }
+
+  /* 3. 大雨 / 暴雨：长、粗、下落极快，5条全显示 */
+  .icon-rain-heavy .i-rain-lines i { width: 3.5px; height: 22px; animation-duration: 0.5s; }
+
+  /* 雷阵雨专属雨滴 */
+  .icon-thunder .i-rain-lines i { width: 3px; height: 18px; animation-duration: 0.6s; }
+  .icon-thunder .i-rain-lines i:nth-child(4), .icon-thunder .i-rain-lines i:nth-child(5) { display: none; }
+
   @keyframes fall-drop { 0% { transform: translateY(-10px) rotate(-10deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(20px) rotate(10deg); opacity: 0; } }
   
+  .i-snow-dots { bottom: 0; top: auto; width: 11vh; height: 4vh; display: flex; justify-content: space-around; }
   .i-snow-dots i { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: fall-snow-icon 1.5s linear infinite; }
   .i-snow-dots i:nth-child(2) { animation-delay: 0.4s; }
   .i-snow-dots i:nth-child(3) { animation-delay: 0.8s; }
@@ -199,6 +220,7 @@
   @keyframes spin-sun { 100% { transform: rotate(360deg); } }
   @keyframes pulse-sun { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.05); opacity: 1; } }
 
+  /* 统一控制显示隐藏 */
   .wx-icon-box > div { display: none !important; }
   .icon-sunny .i-sun { display: block !important; }
   .icon-cloudy .i-sun { display: block !important; }
@@ -299,7 +321,8 @@
             <div class="wx-icon-box" id="w-icon-box">
               <div class="i-sun"></div>
               <div class="i-cloud"></div>
-              <div class="i-rain-lines"><i></i><i></i><i></i></div>
+              <!-- 增加了 2 根隐藏的雨丝，用于大雨时展示密度 -->
+              <div class="i-rain-lines"><i></i><i></i><i></i><i></i><i></i></div>
               <div class="i-snow-dots"><i></i><i></i><i></i></div>
               <div class="i-lightning-emoji">⚡</div>
               <div class="i-fog-lines"><span></span><span></span><span></span></div>
@@ -467,7 +490,6 @@
     }
   }
 
-  // 【核心修复】重构天空逻辑，彻底区分日夜，且阴雨天绝不挂太阳
   function updateSky(wmoCode) {
     var sky = document.getElementById('sky-bg');
     var clouds = document.getElementById('clouds-container');
@@ -482,10 +504,8 @@
     var isFoggy = (wmoCode === 45 || wmoCode === 48);
 
     if (isNight) {
-      // --- 夜间模式 ---
       sun.style.display = 'none';
       
-      // 阴雨天雾天不显示月亮，其他天气显示
       if (wmoCode >= 51) {
         moon.style.display = 'none';
       } else {
@@ -502,10 +522,8 @@
       else if (wmoCode >= 51) { createClouds(clouds, 2, 'rgba(100, 110, 130, 0.9)', 250); }
       
     } else {
-      // --- 白天模式 ---
       moon.style.display = 'none';
       
-      // 只有晴天(0)和大部晴朗(1)显示太阳，其他全隐藏
       if (wmoCode === 0) {
         sun.style.display = 'block';
         sun.style.opacity = '1';
@@ -580,9 +598,11 @@
   }
   function stopLightning() { if (lightningTimer) clearTimeout(lightningTimer); }
 
+  // 【核心修改】精准判断降雨等级
   function setIconClass(wmoCode) {
     var box = document.getElementById('w-icon-box');
     box.className = 'wx-icon-box';
+    
     if (wmoCode === 0) box.classList.add('icon-sunny');
     else if (wmoCode === 1 || wmoCode === 2) box.classList.add('icon-cloudy');
     else if (wmoCode === 3) box.classList.add('icon-overcast');
@@ -590,7 +610,12 @@
     else if (wmoCode >= 85 && wmoCode <= 86) box.classList.add('icon-snow');
     else if (wmoCode >= 95) box.classList.add('icon-thunder');
     else if (wmoCode === 45 || wmoCode === 48) box.classList.add('icon-fog');
-    else if (wmoCode >= 51) box.classList.add('icon-rain');
+    
+    // 细化雨量
+    else if ([51, 53, 55, 56, 57, 61, 80].indexOf(wmoCode) > -1) box.classList.add('icon-rain', 'icon-rain-light');
+    else if ([63, 66, 67, 81].indexOf(wmoCode) > -1) box.classList.add('icon-rain', 'icon-rain-mid');
+    else if ([65, 82].indexOf(wmoCode) > -1) box.classList.add('icon-rain', 'icon-rain-heavy');
+    else box.classList.add('icon-rain', 'icon-rain-light'); // 兜底
   }
 
   function setWeatherEffect(wmoCode, temp) {
