@@ -44,7 +44,7 @@
     position: absolute; top: 10%; right: 15%; width: 18vh; height: 18vh; 
     background: #ffd700; border-radius: 50%; 
     box-shadow: 0 0 50px 15px rgba(255, 215, 0, 0.4); 
-    opacity: 0; transition: opacity 1.5s ease; z-index: 2; 
+    opacity: 0; transition: opacity 1.5s ease, display 0.5s; z-index: 2; 
     animation: pulse-sun 4s infinite alternate;
   }
   @keyframes pulse-sun {
@@ -52,10 +52,9 @@
     100% { transform: scale(1.05); box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.6); }
   }
 
-  /* 【月亮图片渲染】 */
   #moon-container {
     position: absolute; top: 10%; right: 15%; width: 16vh; height: 16vh;
-    opacity: 0; transition: opacity 1.5s ease; z-index: 2;
+    opacity: 0; transition: opacity 1.5s ease, display 0.5s; z-index: 2;
     display: flex; justify-content: center; align-items: center;
   }
   #moon-img {
@@ -176,7 +175,6 @@
   
   .icon-thunder .i-cloud { background: linear-gradient(135deg, rgba(100,110,120,0.95), rgba(70,80,90,0.8)); }
   
-  /* 【闪电修复】使用字符替代，防止方块 */
   .i-lightning-emoji { 
     position: absolute; 
     bottom: 2vh; 
@@ -268,7 +266,6 @@
   <div id="sky-bg">
     <div id="sun"></div>
     
-    <!-- 【修改为图片读取】 -->
     <div id="moon-container">
       <img id="moon-img" src="" alt="月亮">
     </div>
@@ -304,10 +301,7 @@
               <div class="i-cloud"></div>
               <div class="i-rain-lines"><i></i><i></i><i></i></div>
               <div class="i-snow-dots"><i></i><i></i><i></i></div>
-              
-              <!-- 【闪电替换】 -->
               <div class="i-lightning-emoji">⚡</div>
-
               <div class="i-fog-lines"><span></span><span></span><span></span></div>
             </div>
           </div>
@@ -377,31 +371,23 @@
   function dayStr(d){ if(d===10)return '初十'; if(d===20)return '二十'; if(d===30)return '三十'; return D1[Math.floor(d/10)]+D2[d%10]; }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
 
-  // 【月相图片切换】
-   // 【月相图片切换 - 带容错版】
   function updateMoonShape(d) {
     var imgEl = document.getElementById('moon-img');
     if (!imgEl) return;
     
-    // 每次切换重置状态
     imgEl.style.display = 'block';
     imgEl.dataset.retry = '0';
-    
-    // 第一次尝试：1.png
     imgEl.src = './moon/' + d + '.png';
     
     imgEl.onerror = function() {
       var retryCount = parseInt(this.dataset.retry || '0');
       if (retryCount === 0) {
-        // 第二次尝试：01.png
         this.dataset.retry = '1';
         var padded = d < 10 ? '0' + d : d;
         this.src = './moon/' + padded + '.png';
       } else if (retryCount === 1) {
-        // 如果两次都失败，说明真没了，隐藏图片并打日志
         this.dataset.retry = '2';
         this.style.display = 'none';
-        console.warn("❌ 找不到月亮图片！请检查 moon 文件夹下的文件名是否为 " + d + ".png 或 " + (d<10?'0'+d:d) + ".png");
       }
     };
   }
@@ -481,6 +467,7 @@
     }
   }
 
+  // 【核心修复】重构天空逻辑，彻底区分日夜，且阴雨天绝不挂太阳
   function updateSky(wmoCode) {
     var sky = document.getElementById('sky-bg');
     var clouds = document.getElementById('clouds-container');
@@ -488,14 +475,23 @@
     var moon = document.getElementById('moon-container');
     var stars = document.getElementById('stars');
     
-    sky.className = ''; clouds.innerHTML = ''; stars.style.opacity = '0';
+    sky.className = ''; 
+    clouds.innerHTML = ''; 
+    stars.style.opacity = '0';
 
     var isFoggy = (wmoCode === 45 || wmoCode === 48);
 
     if (isNight) {
+      // --- 夜间模式 ---
       sun.style.display = 'none';
-      moon.style.display = 'flex'; // 之前是 block，为了居中改为 flex
-      moon.style.opacity = isFoggy ? '0.6' : '1';
+      
+      // 阴雨天雾天不显示月亮，其他天气显示
+      if (wmoCode >= 51) {
+        moon.style.display = 'none';
+      } else {
+        moon.style.display = 'flex';
+        moon.style.opacity = isFoggy ? '0.6' : '1';
+      }
       
       sky.classList.add(isFoggy ? 'sky-night-fog' : ((wmoCode === 1 || wmoCode === 2) ? 'sky-night-cloudy' : 'sky-night'));
       
@@ -503,22 +499,48 @@
       
       if (wmoCode === 1 || wmoCode === 2) { createClouds(clouds, 2, 'rgba(130, 145, 165, 0.8)', 200); } 
       else if (wmoCode === 3) { createClouds(clouds, 2, 'rgba(110, 125, 140, 0.9)', 250); }
-      else if ((wmoCode >= 51 && wmoCode <= 67) || (wmoCode >= 80 && wmoCode <= 82)) { createClouds(clouds, 2, 'rgba(100, 110, 130, 0.9)', 250); }
-      else if (wmoCode >= 95) { createClouds(clouds, 3, 'rgba(80, 90, 110, 0.9)', 300); }
-    } else {
-      moon.style.display = 'none';
-      sun.style.display = 'block';
-      sun.style.opacity = (wmoCode === 0) ? '1' : (wmoCode === 1 ? '0.8' : '0.3');
+      else if (wmoCode >= 51) { createClouds(clouds, 2, 'rgba(100, 110, 130, 0.9)', 250); }
       
-      if (wmoCode === 0) { sky.classList.add('sky-clear'); }
-      else if (wmoCode === 1 || wmoCode === 2) { sky.classList.add('sky-cloudy'); createClouds(clouds, wmoCode === 1 ? 1 : 2, 'rgba(255,255,255,0.8)', 200); }
-      else if (wmoCode === 3) { sky.classList.add('sky-overcast'); createClouds(clouds, 3, 'rgba(180,190,200,0.9)', 250); }
-      else if (isFoggy) { sky.classList.add('sky-fog'); sun.style.opacity = '0.2'; }
-      else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-light'); createClouds(clouds, 2, 'rgba(130,140,150,0.8)', 250); }
-      else if ([63, 65, 67, 81, 82].indexOf(wmoCode) > -1) { sky.classList.add('sky-rain-heavy'); createClouds(clouds, 3, 'rgba(60,70,80,0.9)', 280); }
-      else if ((wmoCode >= 71 && wmoCode <= 77) || (wmoCode >= 85 && wmoCode <= 86)) { sky.classList.add('sky-snow'); createClouds(clouds, 2, 'rgba(220,230,240,0.8)', 220); }
-      else if (wmoCode >= 95) { sky.classList.add('sky-thunder'); createClouds(clouds, 3, 'rgba(30,40,50,0.9)', 300); }
-      else { sky.classList.add('sky-default'); }
+    } else {
+      // --- 白天模式 ---
+      moon.style.display = 'none';
+      
+      // 只有晴天(0)和大部晴朗(1)显示太阳，其他全隐藏
+      if (wmoCode === 0) {
+        sun.style.display = 'block';
+        sun.style.opacity = '1';
+      } else if (wmoCode === 1) {
+        sun.style.display = 'block';
+        sun.style.opacity = '0.6';
+      } else {
+        sun.style.display = 'none';
+      }
+      
+      if (wmoCode === 0) { 
+        sky.classList.add('sky-clear'); 
+      } else if (wmoCode === 1 || wmoCode === 2) { 
+        sky.classList.add('sky-cloudy'); 
+        createClouds(clouds, wmoCode === 1 ? 1 : 2, 'rgba(255,255,255,0.8)', 200); 
+      } else if (wmoCode === 3) { 
+        sky.classList.add('sky-overcast'); 
+        createClouds(clouds, 3, 'rgba(180,190,200,0.9)', 250); 
+      } else if (isFoggy) { 
+        sky.classList.add('sky-fog'); 
+      } else if ([51, 53, 55, 56, 61, 66, 80].indexOf(wmoCode) > -1) { 
+        sky.classList.add('sky-rain-light'); 
+        createClouds(clouds, 2, 'rgba(130,140,150,0.8)', 250); 
+      } else if ([63, 65, 67, 81, 82].indexOf(wmoCode) > -1) { 
+        sky.classList.add('sky-rain-heavy'); 
+        createClouds(clouds, 3, 'rgba(60,70,80,0.9)', 280); 
+      } else if ((wmoCode >= 71 && wmoCode <= 77) || (wmoCode >= 85 && wmoCode <= 86)) { 
+        sky.classList.add('sky-snow'); 
+        createClouds(clouds, 2, 'rgba(220,230,240,0.8)', 220); 
+      } else if (wmoCode >= 95) { 
+        sky.classList.add('sky-thunder'); 
+        createClouds(clouds, 3, 'rgba(30,40,50,0.9)', 300); 
+      } else { 
+        sky.classList.add('sky-default'); 
+      }
     }
   }
 
